@@ -5,5 +5,6 @@ case class Session(
   date: String,
   duration: Int,
   location: String,
+  others: Boolean,
   routes: List[Route]
 )
