@@ -23,17 +23,18 @@ object SessionIndex:
   end loadIndex
 
 
-  def updateIndex(newSessions: List[Session]): Option[Boolean] =
+  def addIndex(newEntry: SessionIndexEntry): Option[Boolean] =
     val existingEntries = loadIndex()
 
-    val newEntries = newSessions.map(s => SessionIndexEntry(s.id, s.date))
-    
-    val updatedEntries = (existingEntries ++ newEntries).distinct
+    if existingEntries.exists(_.id == newEntry.id) then
+      return Some(false)
 
-     val json = Json.prettyPrint(Json.toJson(updatedEntries))
+    val updatedEntries = existingEntries :+ newEntry
+
+    val json = Json.prettyPrint(Json.toJson(updatedEntries))
 
     try
-      val writer = new PrintWriter(new File((indexFile)))
+      val writer = new PrintWriter(new File(indexFile))
       try
         writer.write(json)
         Some(true)
@@ -41,13 +42,36 @@ object SessionIndex:
         writer.close()
     catch
       case e: NullPointerException =>
-        println(s"Error: Session data stored incorrectly - ${e.getMessage}")
+        //Session data stored incorrectly
         Some(false)
       case e: IOException =>
-        println(s"Error: IO failure while writing index file - ${e.getMessage}")
+        //Error: IO failure while writing index file
         Some(false)
       case e: Exception =>
-        println(s"Unexpected error: ${e.getMessage}")
+        //Unexpected error
         None
     end try
-  end updateIndex
+  end addIndex
+
+
+  def deleteIndex(sessionId: String): Option[Boolean] =
+    val existingEntries = loadIndex()
+    val updatedEntries = existingEntries.filterNot(_.id == sessionId)
+
+    if existingEntries == updatedEntries then
+      //Index doesn't exist error
+      return Some(false)
+
+    val json = Json.prettyPrint(Json.toJson(updatedEntries))
+
+    try
+      val writer = new PrintWriter(new File(indexFile))
+      try
+        writer.write(json)
+        Some(true)
+      finally writer.close()
+    catch
+      case _: Exception =>
+        //Other error
+        None
+  end deleteIndex
