@@ -23,15 +23,19 @@ object SessionIndex:
   end loadIndex
 
 
-  def updateIndex(sessions: List[Session]): Option[Boolean] =
-    val indexEntries = sessions.map(s => SessionIndexEntry(s.id, s.date))
+  def updateIndex(newSessions: List[Session]): Option[Boolean] =
+    val existingEntries = loadIndex()
 
-    val json = Json.toJson(indexEntries)
+    val newEntries = newSessions.map(s => SessionIndexEntry(s.id, s.date))
+    
+    val updatedEntries = (existingEntries ++ newEntries).distinct
+
+     val json = Json.prettyPrint(Json.toJson(updatedEntries))
 
     try
       val writer = new PrintWriter(new File((indexFile)))
       try
-        writer.write(Json.prettyPrint(json))
+        writer.write(json)
         Some(true)
       finally
         writer.close()
