@@ -1,8 +1,17 @@
+package GUI
+
+import GUI.Main.stage
+import controller.*
+import model.*
+import play.api.libs.json.*
 import scalafx.application.JFXApp3
 import scalafx.scene.Scene
 import scalafx.scene.layout.Pane
+import scalafx.scene.paint.Color.*
 import scalafx.scene.shape.Rectangle
-import scalafx.scene.paint.Color._
+import storage.*
+
+import java.io.*
 
 object Main extends JFXApp3:
 
@@ -26,6 +35,14 @@ object Main extends JFXApp3:
       fill = Blue
 
     root.children += rectangle
+
+    val session_1 = Session("777", "2025-02-17", 150, "KA Tammisto", false, List())
+    SessionManager.addSesssion(session_1)
+
+
+    println(SessionManager.getAllSessions)
+    println(SessionManager.getSessionsInDateRange("2025-02-17", "2025-02-15"))
+
 
   end start
 
