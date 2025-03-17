@@ -15,3 +15,13 @@ object SessionManager:
   def getSessionsInDateRange(startDate: String, endDate: String): List[Session] =
     val allSessions = getAllSessions
     allSessions.filter( session => session.date >= startDate && session.date <= endDate )
+
+  def generateNextSessionId(): String =
+    val existingEntries = IndexHandler.loadIndex()
+    if existingEntries.isEmpty then
+      "001" // Start with "001" if no sessions exist
+    else
+      val currentIds = existingEntries.map(_.id)
+      val maxId = currentIds.map(_.toInt).max
+      val nextId = maxId + 1
+      f"$nextId%03d" // Format as three digits with leading zeros (e.g., "002")

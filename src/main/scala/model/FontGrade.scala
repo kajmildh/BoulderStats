@@ -3,7 +3,7 @@ package model
 case class FontGrade(levelStr: String, levelNum: Double)
 
 object FontGrade:
-  private val gradeMapping: Map[String, Double] = Map(
+  val gradeMapping: Map[String, Double] = Map(
     "3" -> 3.0,
     "4" -> 4.0,
     "4+" -> 4.5,
