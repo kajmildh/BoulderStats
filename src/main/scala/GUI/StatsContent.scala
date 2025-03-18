@@ -51,15 +51,7 @@ class StatsContent extends BorderPane:
     )
 
   // Create content for the Data tab
-  val dataContentPane = new VBox:
-    alignment = Pos.Center
-    spacing = 20
-    style = "-fx-background-color: #23405C; -fx-padding: 20px;"
-    effect = dropShadow
-    children = Seq(
-      new Text("Data Tab Content"):
-        style = "-fx-font-size: 24px; -fx-fill: white;"
-    )
+  val dataContentPane = new DataContent
 
   // Set initial view
   top = topNavigation
