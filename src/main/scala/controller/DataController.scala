@@ -32,17 +32,26 @@ object DataController:
 
       // Difficulty range filter
       val difficultyMatch =
-        criteria.minDifficulty.forall { minGrade =>
-          FontGrade.fromString(minGrade).exists { minFont =>
-            session.routes.isEmpty || session.routes.exists(_.difficulty.levelNum >= minFont.levelNum)
+        if (criteria.minDifficulty.isDefined || criteria.maxDifficulty.isDefined) {
+          session.routes.nonEmpty && // Exclude sessions with no routes
+          criteria.minDifficulty.forall { minGrade =>
+            FontGrade.fromString(minGrade).exists { minFont =>
+              session.routes.exists(_.difficulty.levelNum >= minFont.levelNum)
+            }
+          } &&
+          criteria.maxDifficulty.forall { maxGrade =>
+            FontGrade.fromString(maxGrade).exists { maxFont =>
+              session.routes.forall(_.difficulty.levelNum <= maxFont.levelNum)
+            }
           }
-        } &&
-        criteria.maxDifficulty.forall { maxGrade =>
-          FontGrade.fromString(maxGrade).exists { maxFont =>
-            session.routes.isEmpty || session.routes.forall(_.difficulty.levelNum <= maxFont.levelNum)
-          }
+        } else {
+          true // No difficulty filters, include all sessions
         }
 
-      dateMatch && locationMatch && othersMatch && difficultyMatch
-    }
+      val durationMatch =
+      criteria.minDuration.forall(min => session.duration >= min) &&
+      criteria.maxDuration.forall(max => session.duration <= max)
+
+      dateMatch && locationMatch && othersMatch && difficultyMatch && durationMatch
+    }.sortBy(_.date)
   }
