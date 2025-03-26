@@ -12,7 +12,7 @@ enum StatsTab:
   case Stats, Data
 
 class StatsContent extends BorderPane:
-  style = "-fx-background-color: #23405C;"
+  style = "-fx-background-color: linear-gradient(to bottom, #1A1A2E, #23405C); -fx-padding: 20px;"
 
   val selectedTab: ObjectProperty[StatsTab] = ObjectProperty(StatsTab.Stats)
 
@@ -43,7 +43,7 @@ class StatsContent extends BorderPane:
   val statsContentPane = new VBox:
     alignment = Pos.Center
     spacing = 20
-    style = "-fx-background-color: #23405C; -fx-padding: 20px;"
+    style = "-fx-background-color: transparent; -fx-padding: 20px;"
     effect = dropShadow
     children = Seq(
       new Text("Stats Tab Content"):
