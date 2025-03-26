@@ -39,5 +39,5 @@ object NavigationBar:
     new HBox:
       spacing = 30
       alignment = Pos.Center
-      style = "-fx-background-color: #303236; -fx-padding: 10px;"
+      style = "-fx-background-color: #1A1A1A; -fx-padding: 10px;"
       children = Seq(calendarButton, homeButton, statsButton)

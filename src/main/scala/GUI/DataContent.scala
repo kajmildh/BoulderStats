@@ -55,13 +55,13 @@ class DataContent extends VBox {
   }
   val searchButton = new Button("Search") {
     style =
-      "-fx-background-color: #B566FF; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
+      "-fx-background-color: #BE3DFF; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
     onAction = () => updateResults()
   }
 
   val resetButton = new Button("Reset All") {
     style =
-      "-fx-background-color: #FF6347; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
+      "-fx-background-color: #F13C17; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
     onAction = () => resetFilters()
   }
 
@@ -121,12 +121,12 @@ class DataContent extends VBox {
   gridPane.add(othersLabel, 0, 4)
   GridPane.setHalignment(othersLabel, HPos.Left)
   gridPane.add(othersCombo, 1, 4)
-  
+
   val buttonRow = 5
   gridPane.add(buttonBox, 0, buttonRow, 4, 1)
   GridPane.setHalignment(buttonBox, HPos.Center)
   GridPane.setMargin(buttonBox, Insets(10, 0, 0, 0))
-  
+
   val filterScrollPane = new ScrollPane {
     content = gridPane
     fitToWidth = true
@@ -135,7 +135,7 @@ class DataContent extends VBox {
 
   val filterPane = new BorderPane {
     style = "-fx-background-color: transparent;"
-    top = new Text("🔍 Filter Sessions") {
+    top = new Text("Filter Sessions 🔍") {
       style = "-fx-font-size: 24px; -fx-fill: white; -fx-font-weight: bold;"
     }
     center = filterScrollPane
@@ -203,7 +203,7 @@ class DataContent extends VBox {
           spacing = 5
           padding = Insets(10)
           style =
-            "-fx-background-color: #B566FF; -fx-background-radius: 10; -fx-border-radius: 10;"
+            "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5); -fx-background-radius: 10; -fx-border-radius: 10;"
           effect = dropShadow
           children = Seq(
             new Text(

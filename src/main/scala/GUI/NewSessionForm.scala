@@ -20,7 +20,7 @@ import scalafx.stage.Stage
 class NewSessionForm(onSave: Session => Unit) extends VBox:
   alignment = Pos.TopCenter
   spacing = 5
-  style = "-fx-background-color: #23405C; -fx-padding: 20px;"
+  style = "-fx-background-color: linear-gradient(to bottom, #172331, #1A1E23); -fx-padding: 20px;"
   effect = dropShadow
 
   // Styles for valid and invalid fields
@@ -67,7 +67,7 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
     style = validStyle
 
   val addRouteButton = new Button("Add Route"):
-    style = "-fx-background-color: #6B9AC7; -fx-text-fill: white; -fx-font-size: 14px;"
+    style = "-fx-background-color: #BB78F1; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;"
     onAction = () =>
       // Reset styles and error messages
       difficultyCombo.style = "-fx-background-color: white;"
@@ -112,7 +112,7 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
         }
 
   val saveButton = new Button("Save Session"):
-    style = "-fx-background-color: #152737; -fx-border-color: #FFFFFF; -fx-text-fill: white; -fx-font-size: 16px;"
+    style = "-fx-background-color: #A310A5; -fx-border-color: #A310A5; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-weight: bold;"
   val saveButtonPane = new HBox:
     alignment = Pos.Center
     children = saveButton

@@ -12,7 +12,8 @@ enum StatsTab:
   case Stats, Data
 
 class StatsContent extends BorderPane:
-  style = "-fx-background-color: linear-gradient(to bottom, #1A1A2E, #23405C); -fx-padding: 20px;"
+  style = "-fx-background-color: linear-gradient(to bottom, #3D1F7A, #22224F); -fx-padding: 20px;"
+  effect = dropShadow
 
   val selectedTab: ObjectProperty[StatsTab] = ObjectProperty(StatsTab.Stats)
 
