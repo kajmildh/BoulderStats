@@ -19,7 +19,7 @@ import scalafx.stage.Stage
 
 class NewSessionForm(onSave: Session => Unit) extends VBox:
   alignment = Pos.TopCenter
-  spacing = 5
+  spacing = 3
   style = "-fx-background-color: linear-gradient(to bottom, #172331, #1A1E23); -fx-padding: 20px;"
   effect = dropShadow
 
@@ -29,7 +29,7 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
   private val errorTextStyle = "-fx-font-size: 12px; -fx-fill: #FF5555; -fx-effect: dropshadow(gaussian, #000000, 2, 0, 0, 1);"
   // Session fields
   val dateField = new TextField:
-    promptText = "YYYY-MM-DD"
+    promptText = "Date (YYYY-MM-DD)"
     style = validStyle
   val dateError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
 
@@ -67,7 +67,7 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
     style = validStyle
 
   val addRouteButton = new Button("Add Route"):
-    style = "-fx-background-color: #BB78F1; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;"
+    style = "-fx-background-color: #55B7D0; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;"
     onAction = () =>
       // Reset styles and error messages
       difficultyCombo.style = "-fx-background-color: white;"
@@ -112,11 +112,11 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
         }
 
   val saveButton = new Button("Save Session"):
-    style = "-fx-background-color: #A310A5; -fx-border-color: #A310A5; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-weight: bold;"
+    style = "-fx-background-color: #BE3DFF; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-weight: bold;"
   val saveButtonPane = new HBox:
     alignment = Pos.Center
     children = saveButton
-    
+
   val addRoutesText = new Text("Add Routes"):
     style = "-fx-font-size: 18px; -fx-fill: white;"
 

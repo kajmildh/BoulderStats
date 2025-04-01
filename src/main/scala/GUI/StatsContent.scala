@@ -20,7 +20,7 @@ class StatsContent extends BorderPane:
   private val baseStyle =
     "-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 16px;"
   private val selectedStyle =
-    " -fx-border-color: #39FF14; -fx-border-width: 0 0 2 0;"
+    " -fx-border-color: #39FF14; -fx-border-width: 0 0 2 0; -fx-font-weight: bold;"
 
   // Create two buttons for switching tabs
   val statsTabButton = new Button("Stats"):

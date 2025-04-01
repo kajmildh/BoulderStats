@@ -61,7 +61,7 @@ class DataContent extends VBox {
 
   val resetButton = new Button("Reset All") {
     style =
-      "-fx-background-color: #F13C17; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
+      "-fx-background-color: #55B7D0; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10;"
     onAction = () => resetFilters()
   }
 
