@@ -30,21 +30,30 @@ class CalendarContent extends BorderPane {
 
 
   private val monthGridPane = new GridPane {
+    style = "-fx-padding: 15 0 0 0;"
+    hgap = 6
+    vgap = 6
+    alignment = Pos.Center
+    columnConstraints ++= Seq.fill(7)(new ColumnConstraints {
+    prefWidth = 70
+    })
+    rowConstraints += new RowConstraints()
+    rowConstraints ++= Seq.fill(5)(new RowConstraints {
+    prefHeight = 70
+    })
+  }
+  private val weekGridPane = new GridPane {
+    style = "-fx-padding: 25 0 0 0;"
     hgap = 5
     vgap = 5
     alignment = Pos.Center
-  }
-  private val weekGridPane = new GridPane {
-    hgap = 5
-    vgap = 0
-    alignment = Pos.Center
     columnConstraints ++= Seq.fill(7)(new ColumnConstraints {
-    prefWidth = 150
+    prefWidth = 130
     })
-
-    rowConstraints ++= Seq.fill(1)(new RowConstraints {
-      prefHeight = 50
-    })
+    rowConstraints += new RowConstraints()
+    rowConstraints += new RowConstraints {
+      prefHeight = 125
+    }
 
   }
 
@@ -73,6 +82,7 @@ class CalendarContent extends BorderPane {
   children = Seq(prevMonthButton, monthLabel, nextMonthButton)
   spacing = 40
   alignment = Pos.Center
+  style = "-fx-padding: 15 0 0 0;"
   }
 
   private val weekLabel = new Label {

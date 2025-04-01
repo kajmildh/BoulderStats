@@ -44,7 +44,7 @@ object BoulderStats extends JFXApp3:
     stage = new JFXApp3.PrimaryStage:
       title = "BoulderStats"
       width = 900
-      height = 700
+      height = 750
       scene = new Scene:
         fill = Color.web("#23405C")
         root = mainLayout
