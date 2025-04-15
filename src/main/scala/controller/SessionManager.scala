@@ -5,7 +5,26 @@ import storage._
 
 object SessionManager:
 
-  def addSesssion(session: Session): Option[Boolean] = FileHandler.saveSession(session)
+  def addSesssion(session: Session): Option[Boolean] =
+    FileHandler.saveSession(session).flatMap { saved =>
+    if saved then
+      IndexHandler.addIndex(SessionIndexEntry(session.id, session.date))
+    else
+      Some(false)
+    }
+    
+  def updateSession(session: Session): Option[Boolean] =
+    val existingEntries = IndexHandler.loadIndex()
+    if existingEntries.exists(_.id == session.id) then
+      FileHandler.saveSession(session).flatMap { saved =>
+        if saved then
+          IndexHandler.updateIndex(session.id, session.date)
+        else
+          Some(false)
+      }
+    else
+      println(s"Session ${session.id} does not exist.")
+      Some(false)
 
   def removeSession(id: String): Boolean = FileHandler.deleteSession(id)
 

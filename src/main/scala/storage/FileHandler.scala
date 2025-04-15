@@ -24,7 +24,6 @@ object FileHandler:
       val writer = new PrintWriter(sessionFile)
       try
         writer.write(json)
-        IndexHandler.addIndex(SessionIndexEntry(session.id, session.date))
         Some(true)
       finally
         writer.close()

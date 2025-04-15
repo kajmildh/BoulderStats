@@ -2,13 +2,14 @@ package GUI
 
 import app.dropShadow
 import controller.DataController
-import model.{FilterCriteria, FontGrade}
-import scalafx.scene.layout.{BorderPane, ColumnConstraints, GridPane, HBox, Priority, VBox}
-import scalafx.scene.control.{Button, ComboBox, Label, ScrollPane, TextField}
+import controller.SessionManager.{removeSession, updateSession}
+import model.{FilterCriteria, FontGrade, Session}
+import scalafx.scene.layout.{BorderPane, ColumnConstraints, GridPane, HBox, Priority, Region, VBox}
+import scalafx.scene.control.{Button, ButtonType, ComboBox, Label, ScrollPane, SplitPane, TextField}
 import scalafx.scene.text.Text
 import scalafx.geometry.{HPos, Insets, Pos}
 import scalafx.Includes.*
-import scalafx.scene.control.SplitPane
+import scalafx.scene.control.Alert.AlertType
 
 class DataContent extends VBox {
   alignment = Pos.TopCenter
@@ -206,10 +207,55 @@ class DataContent extends VBox {
             "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5); -fx-background-radius: 10; -fx-border-radius: 10;"
           effect = dropShadow
           children = Seq(
-            new Text(
-              s"Session ${session.id}  -  ${session.date}  -  ${session.location}  -  ${session.duration} min  -  ${if session.others then "With others" else "Alone"}"
-            ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
-          ) ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
+            new HBox {
+              alignment = Pos.TopCenter
+              spacing = 10
+              children = Seq(
+                new HBox {
+                  alignment = Pos.TopLeft
+                  children = new Text(
+                    s"Session ${session.id}  -  ${session.date}  -  ${session.location}  -  ${session.duration} min  -  ${if session.others then "With others" else "Alone"}"
+                  ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
+                },
+                new Region{
+                  HBox.setHgrow(this, Priority.Always)
+                },
+                new HBox {
+                  alignment = Pos.TopRight
+                  spacing = 10
+                  children = Seq(
+                    new Button("Edit") {
+                      style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                      onAction = () => {
+                        val form = new NewSessionForm((updatedSession: Session) => {
+                          updateSession(updatedSession).foreach {
+                            case true => println(s"Session ${updatedSession.id} updated successfully!")
+                            case false => println("Failed to update session.")
+                          }
+                          updateResults()
+                        }, Some(session))
+                        form.showForm()
+                      }
+                    },
+                    new Button("Delete") {
+                      style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                      onAction = () => {
+                        val alert = new scalafx.scene.control.Alert(AlertType.Confirmation) {
+                          title = "Confirm Deletion"
+                          headerText = s"Are you sure you want to delete session ${session.id}?"
+                          buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+                        }
+                        val result = alert.showAndWait()
+                        if result.contains(ButtonType.Yes) then
+                          removeSession(session.id)
+                          updateResults()
+                      }
+                    }
+                  )
+                }
+              )
+            }
+          )  ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
             new Text(
               s"${route.difficulty.levelStr} - " +
                 s"Attempts: ${

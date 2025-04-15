@@ -3,21 +3,21 @@ package GUI
 import app.dropShadow
 import controller.SessionManager
 import model.{FontGrade, Route, Session}
-import scalafx.scene.layout.{VBox, HBox}
-import scalafx.scene.control.{Button, CheckBox, ComboBox, TextField}
+import scalafx.scene.layout.{HBox, VBox}
+import scalafx.scene.control.{Button, CheckBox, ComboBox, ScrollPane, TextField}
 import scalafx.scene.text.Text
 import scalafx.geometry.Pos
 import scalafx.Includes.*
 import scalafx.scene.Scene
 import scalafx.scene.paint.Color
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-
 import scala.collection.mutable.ListBuffer
 import scalafx.stage.Stage
 
-class NewSessionForm(onSave: Session => Unit) extends VBox:
+class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = None) extends VBox {
   alignment = Pos.TopCenter
   spacing = 3
   style = "-fx-background-color: linear-gradient(to bottom, #172331, #1A1E23); -fx-padding: 20px;"
@@ -27,115 +27,142 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
   private val validStyle = "-fx-background-color: white; -fx-text-fill: black;"
   private val invalidStyle = "-fx-background-color: white; -fx-text-fill: black; -fx-border-color: red; -fx-border-width: 2;"
   private val errorTextStyle = "-fx-font-size: 12px; -fx-fill: #FF5555; -fx-effect: dropshadow(gaussian, #000000, 2, 0, 0, 1);"
+
+  // Determine if we are editing an existing session
+  private val isEditing = editingSession.isDefined
+
   // Session fields
-  val dateField = new TextField:
+  val dateField = new TextField {
     promptText = "Date (YYYY-MM-DD)"
     style = validStyle
-  val dateError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
+  }
+  val dateError = new Text("") { style = errorTextStyle }
 
-  val durationField = new TextField:
+  val durationField = new TextField {
     promptText = "Duration (minutes)"
     style = validStyle
-  val durationError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
+  }
+  val durationError = new Text("") { style = errorTextStyle }
 
-  val locationField = new TextField:
+  val locationField = new TextField {
     promptText = "Location"
     style = validStyle
-  val locationError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
+  }
+  val locationError = new Text("") { style = errorTextStyle }
 
-  val othersCheckBox = new CheckBox("Climbed with others?"):
+  val othersCheckBox = new CheckBox("Climbed with others?") {
     style = "-fx-text-fill: white;"
+  }
 
-  // Route input fields
-  val routes = ListBuffer[Route]()
-  val difficultyCombo = new ComboBox[String](FontGrade.gradeMapping.keys.toSeq.sorted):
-    promptText = "Select Difficulty"
-    style = "-fx-background-color: white;"
-  val difficultyError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
+  // Pre-fill fields if editing
+  editingSession.foreach { session =>
+    dateField.text = session.date
+    durationField.text = session.duration.toString
+    locationField.text = session.location
+    othersCheckBox.selected = session.others
+  }
 
-  val attemptsField = new TextField:
-    promptText = "Attempts"
-    style = validStyle
-  val attemptsError = new Text("") { style = errorTextStyle; alignment = Pos.CenterLeft }
+  // Route input fields with error handling
+  val routeInputs = ListBuffer[(ComboBox[String], Text, TextField, TextField, TextField)]()
 
-  val styleField = new TextField:
-    promptText = "Style (e.g., slab, overhang)"
-    style = validStyle
+  // VBox to hold route input groups
+    val routesVBox = new VBox {
+      spacing = 10
+    }
 
-  val commentField = new TextField:
-    promptText = "Comment"
-    style = validStyle
+  val routesScrollPane = new ScrollPane {
+    content = routesVBox
+    fitToWidth = true
+    maxHeight = 230
+    style = "-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;"
+  }
 
-  val addRouteButton = new Button("Add Route"):
+  // Function to add a new route input group
+  def addRouteInput(route: Option[Route] = None): Unit = {
+    val difficultyCombo = new ComboBox[String](FontGrade.gradeMapping.keys.toSeq.sorted) {
+      minWidth = 90
+      promptText = "Difficulty"
+      style = validStyle
+      value = route.map(_.difficulty.levelStr).orNull
+    }
+    val difficultyError = new Text("") { style = errorTextStyle }
+    val attemptsField = new TextField {
+
+      promptText = "Attempts"
+      style = validStyle
+      text = route.map(r => if r.attempts == 0 then "" else r.attempts.toString).getOrElse("")
+    }
+    val styleField = new TextField {
+      promptText = "Style (e.g., slab, overhang)"
+      style = validStyle
+      text = route.map(_.style).getOrElse("")
+    }
+    val commentField = new TextField {
+      promptText = "Comment"
+      style = validStyle
+      text = route.map(_.comment).getOrElse("")
+    }
+
+    val routeFieldsHBox = new HBox {
+      spacing = 5
+    }
+
+    val removeButton = new Button("❌") {
+      minWidth = 24
+      prefHeight = 24
+      style = "-fx-background-color: #FF5555; -fx-text-fill: white; -fx-font-size: 10px"
+      onAction = () => {
+        routesVBox.children.remove(routeFieldsHBox)
+        routeInputs -= ((difficultyCombo, difficultyError, attemptsField, styleField, commentField))
+      }
+    }
+    val difficultyVBox = new VBox {
+      spacing = 2
+      children = Seq(difficultyCombo, difficultyError)
+    }
+
+    routeFieldsHBox.children = Seq(difficultyVBox, attemptsField, styleField, commentField, removeButton)
+    routeInputs += ((difficultyCombo, difficultyError, attemptsField, styleField, commentField))
+    routesVBox.children.add(routeFieldsHBox)
+  }
+
+  // Add existing routes if editing
+  editingSession.foreach { session =>
+    session.routes.foreach { route =>
+      addRouteInput(Some(route))
+    }
+  }
+
+  val addRouteButton = new Button("Add Route") {
     style = "-fx-background-color: #55B7D0; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;"
-    onAction = () =>
-      // Reset styles and error messages
-      difficultyCombo.style = "-fx-background-color: white;"
-      attemptsField.style = validStyle
-      difficultyError.text = ""
-      attemptsError.text = ""
+    onAction = () => addRouteInput()
+  }
 
-      val difficultyOpt = FontGrade.fromString(difficultyCombo.value.value)
-      val attemptsText = attemptsField.text.value.trim
-      val attemptsOpt = if attemptsText.isEmpty then Some(0) else attemptsText.toIntOption
-
-      // Validate route fields
-      var isValid = true
-      if difficultyOpt.isEmpty then
-        difficultyCombo.style = "-fx-background-color: white; -fx-border-color: red; -fx-border-width: 2;"
-        difficultyError.text = "Difficulty is required"
-        isValid = false
-      if attemptsText.nonEmpty then // Only validate if user entered something
-        attemptsOpt match
-          case None =>
-            attemptsField.style = invalidStyle
-            attemptsError.text = "Must be a number"
-            isValid = false
-          case Some(attempts) if attempts <= 0 =>
-            attemptsField.style = invalidStyle
-            attemptsError.text = "Must be greater than 0"
-            isValid = false
-          case _ => // Valid input (positive integer)
-            ()
-
-      if isValid then
-        val attempts = attemptsOpt.getOrElse(0) // Safe default if valid
-        difficultyOpt.foreach { difficulty =>
-          val route = Route(difficulty, attempts, styleField.text.value, commentField.text.value)
-          routes += route
-          println(s"Added route: $route")
-          // Clear route fields after adding
-          difficultyCombo.value = ""
-          attemptsField.text = ""
-          styleField.text = ""
-          commentField.text = ""
-        }
-
-  val saveButton = new Button("Save Session"):
+  val saveButton = new Button("Save Session") {
     style = "-fx-background-color: #BE3DFF; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-weight: bold;"
-  val saveButtonPane = new HBox:
+  }
+  val saveButtonPane = new HBox {
     alignment = Pos.Center
     children = saveButton
+  }
 
-  val addRoutesText = new Text("Add Routes"):
+  val addRoutesText = new Text("Add Routes") {
     style = "-fx-font-size: 18px; -fx-fill: white;"
+  }
 
   // Layout for route input
-  val routeInputPane = new VBox:
+  val routeInputPane = new VBox {
     spacing = 5
     children = Seq(
       addRoutesText,
-      difficultyCombo,
-      difficultyError,
-      attemptsField,
-      attemptsError,
-      styleField,
-      commentField,
+      routesScrollPane,
       addRouteButton
     )
+  }
 
-  val titleText = new Text("New Climbing Session"):
+  val titleText = new Text(if isEditing then "Edit Climbing Session" else "New Climbing Session") {
     style = "-fx-font-size: 24px; -fx-fill: white;"
+  }
 
   children = Seq(
     titleText,
@@ -150,8 +177,6 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
     saveButtonPane
   )
 
-  def formPane: VBox = this
-
   private def isValidDate(date: String): Boolean =
     try
       val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -162,12 +187,12 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
       case _: DateTimeParseException => false
 
   private def isValidDuration(duration: String): Boolean =
-    duration.toIntOption.exists(d => d > 0 && d < 1440) // betwen 0 and 24 hours
+    duration.toIntOption.exists(d => d > 0 && d < 1440) // between 0 and 24 hours
 
   // Method to show the form and set up the save button with stage reference
   def showForm(): Unit =
     val formStage = new Stage {
-      title = "New Climbing Session"
+      title = if isEditing then "Edit Climbing Session" else "New Climbing Session"
       val formScene = new Scene(400, 600) {
         fill = Color.web("#23405C")
         root = NewSessionForm.this
@@ -175,8 +200,8 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
       scene = formScene
     }
 
-    saveButton.onAction = () =>
-      // Reset styles to valid initially
+    saveButton.onAction = () => {
+      // Reset all styles to valid
       dateField.style = validStyle
       durationField.style = validStyle
       locationField.style = validStyle
@@ -184,12 +209,18 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
       durationError.text = ""
       locationError.text = ""
 
-      // Check mandatory session fields
+      // Reset route styles
+      routeInputs.foreach { case (difficultyCombo, difficultyError, _, _, _) =>
+        difficultyCombo.style = validStyle
+        difficultyError.text = ""
+      }
+
+      // Validate session fields
+      var isValid = true
       val dateText = dateField.text.value.trim
       val durationText = durationField.text.value.trim
       val locationText = locationField.text.value.trim
 
-      var isValid = true
       if !isValidDate(dateText) then
         dateField.style = invalidStyle
         dateError.text = "Use YYYY-MM-DD (e.g., 2025-03-17)"
@@ -203,17 +234,36 @@ class NewSessionForm(onSave: Session => Unit) extends VBox:
         locationError.text = "Location is required"
         isValid = false
 
+      // Validate routes
+      routeInputs.foreach { case (difficultyCombo, difficultyError, attemptsField, styleField, commentField) =>
+        if difficultyCombo.value.value == null then
+          difficultyCombo.style = invalidStyle
+          difficultyError.text = "Difficulty must be selected"
+          isValid = false
+      }
+
+      // Save only if all validations pass
       if isValid then
+        val routesList = routeInputs.map { case (difficultyCombo, _, attemptsField, styleField, commentField) =>
+          val difficultyStr = difficultyCombo.value.value // Safe since validated
+          val attemptsText = attemptsField.text.value.trim
+          val style = styleField.text.value.trim
+          val comment = commentField.text.value.trim
+          val attempts = if attemptsText.isEmpty then 0 else attemptsText.toInt
+          FontGrade.fromString(difficultyStr).map { fontGrade =>
+            Route(fontGrade, attempts, style, comment)
+          }.getOrElse(throw new IllegalStateException(s"Invalid difficulty: $difficultyStr"))
+        }.toList
         val session = Session(
-          id = SessionManager.generateNextSessionId(),
+          id = editingSession.map(_.id).getOrElse(SessionManager.generateNextSessionId()),
           date = dateText,
-          duration = durationText.toInt, // Safe to convert since validated
+          duration = durationText.toInt,
           location = locationText,
           others = othersCheckBox.selected.value,
-          routes = routes.toList
+          routes = routesList
         )
         onSave(session)
-        formStage.close() // Close the stage after saving
-
+        formStage.close()
+    }
     formStage.show()
-end NewSessionForm
+}

@@ -54,6 +54,26 @@ object IndexHandler:
         None
     end try
   end addIndex
+  
+  
+  def updateIndex(id: String, newDate: String): Option[Boolean] =
+    val existingEntries = loadIndex()
+    val updatedEntries = existingEntries.map {
+      case entry if entry.id == id => entry.copy(date = newDate)
+      case entry => entry
+    }
+    val json = Json.prettyPrint(Json.toJson(updatedEntries))
+    try
+      val writer = new PrintWriter(new File(indexFile))
+      try
+        writer.write(json)
+        Some(true)
+      finally
+        writer.close()
+    catch
+      case e: Exception =>
+        println(s"Error updating index: ${e.getMessage}")
+        Some(false)
 
 
   def deleteIndex(sessionId: String): Option[Boolean] =

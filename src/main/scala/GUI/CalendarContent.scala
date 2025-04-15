@@ -1,6 +1,6 @@
 package GUI
 
-import scalafx.scene.layout.{BorderPane, ColumnConstraints, GridPane, HBox, RowConstraints, VBox}
+import scalafx.scene.layout.{BorderPane, ColumnConstraints, GridPane, HBox, RowConstraints, VBox, StackPane}
 import scalafx.scene.control.{Button, Label}
 import scalafx.geometry.{HPos, Pos}
 import scalafx.scene.paint.Color
@@ -13,7 +13,7 @@ import controller.SessionManager
 import scalafx.beans.property.ObjectProperty
 import app.dropShadow
 import scalafx.scene.shape.Circle
-import scalafx.scene.layout.StackPane
+import scala.collection.mutable.ListBuffer
 
 enum CalendarView:
   case Month, Week
@@ -170,7 +170,7 @@ class CalendarContent extends BorderPane {
   updateWeekGrid()
 
 
-  private def updateMonthGrid(): Unit = {
+  def updateMonthGrid(): Unit = {
     val firstDayOfMonth = currentMonthDate.withDayOfMonth(1)
     val startOfWeek = firstDayOfMonth.`with`(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val allSessions = SessionManager.getAllSessions
@@ -192,13 +192,17 @@ class CalendarContent extends BorderPane {
       val isCurrentMonth = date.getMonth == currentMonthDate.getMonth
       val sessionsOnDay = allSessions.filter(_.date == date.toString)
       val sessionCount = sessionsOnDay.size
+      val sessionNames = sessionsOnDay.map(_.location)
 
       val dayLabel = new Label(dayNumber.toString) {
         textFill = if (isCurrentMonth) Color.White else Color.Gray
       }
-      val sessionLabel = new Label(if (sessionCount > 0) sessionCount.toString else "") {
-        textFill = Color.LightGreen
-      }
+      val sessionLabels = ListBuffer[Label]()
+      for i <- sessionNames do
+        val sessionLabel = new Label(if (sessionCount > 0) then i else "") {
+          style = "-fx-text-fill: #FF3DFF; -fx-font-size: 8px"
+        }
+        sessionLabels += sessionLabel
       val dayContainer = if (date == LocalDate.now && isCurrentMonth) {
         new StackPane {
           children = Seq(
@@ -219,7 +223,7 @@ class CalendarContent extends BorderPane {
       }
 
       val cell = new VBox {
-        children = Seq(dayBox, sessionLabel)
+        children = Seq(dayBox) ++ (if (date == LocalDate.now) then sessionLabels.take(3) else sessionLabels.take(4))
         alignment = Pos.TopLeft
         minWidth = 60
         minHeight = 60
@@ -236,7 +240,7 @@ class CalendarContent extends BorderPane {
   }
 
 
-  private def updateWeekGrid(): Unit = {
+  def updateWeekGrid(): Unit = {
     val startOfWeek = currentWeekDate.`with`(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val allSessions = SessionManager.getAllSessions
 
@@ -256,13 +260,19 @@ class CalendarContent extends BorderPane {
       val dayNumber = date.getDayOfMonth
       val sessionsOnDay = allSessions.filter(_.date == date.toString)
       val sessionCount = sessionsOnDay.size
+      val sessionNames = sessionsOnDay.map(_.location)
+
+      val sessionLabels = ListBuffer[Label]()
+      for i <- sessionNames do
+        val sessionLabel = new Label(if (sessionCount > 0) then i else "") {
+          style = "-fx-text-fill: #FF3DFF; -fx-font-size: 12px"
+        }
+        sessionLabels += sessionLabel
 
       val dayLabel = new Label(dayNumber.toString) {
         textFill = Color.White
       }
-      val sessionLabel = new Label(if (sessionCount > 0) sessionCount.toString else "") {
-        textFill = Color.LightGreen
-      }
+
       val dayContainer = if (date == LocalDate.now) {
         new StackPane {
           children = Seq(
@@ -282,7 +292,8 @@ class CalendarContent extends BorderPane {
         alignment = Pos.TopLeft
       }
 
-      val cell = new VBox(dayBox, sessionLabel) {
+      val cell = new VBox {
+        children = Seq(dayBox) ++ sessionLabels.take(5)
         alignment = Pos.TopLeft
         minWidth = 100
         minHeight = 120
