@@ -10,6 +10,7 @@ import scalafx.scene.text.Text
 import scalafx.geometry.{HPos, Insets, Pos}
 import scalafx.Includes.*
 import scalafx.scene.control.Alert.AlertType
+import java.time.LocalDate
 
 class DataContent extends VBox {
   alignment = Pos.TopCenter
@@ -68,6 +69,15 @@ class DataContent extends VBox {
 
   val buttonBox = new HBox(10, searchButton, resetButton) {
     alignment = Pos.Center
+  }
+
+  private val searchTypeCombo = new ComboBox[String](Seq("Sessions", "Routes", "Locations", "Durations")) {
+    value = "Sessions"
+    style = "-fx-background-color: white;"
+  }
+
+  private val dateRangeText = new Text("") {
+    style = "-fx-font-size: 14px; -fx-fill: white;"
   }
 
   val gridPane = new GridPane {
@@ -136,9 +146,17 @@ class DataContent extends VBox {
 
   val filterPane = new BorderPane {
     style = "-fx-background-color: transparent;"
-    top = new Text("Filter Sessions 🔍") {
-      style = "-fx-font-size: 24px; -fx-fill: white; -fx-font-weight: bold;"
-    }
+    top =
+      new HBox {
+        spacing = 15
+        children = Seq(
+          new Text("Filter") {
+            alignment = Pos.CenterLeft
+            style = "-fx-font-size: 24px; -fx-fill: white; -fx-font-weight: bold;"
+          },
+          searchTypeCombo
+        )
+      }
     center = filterScrollPane
   }
 
@@ -160,7 +178,11 @@ class DataContent extends VBox {
     setDividerPosition(0, 0.7) // 70% for filters, 30% for results initially
   }
 
-  children = Seq(splitPane)
+    children = Seq(
+      splitPane,
+      dateRangeText,
+      resultsPane
+  )
   VBox.setVgrow(splitPane, Priority.Always)
 
   private def resetFilters(): Unit = {
@@ -196,79 +218,147 @@ class DataContent extends VBox {
     )
 
     val filteredSessions = DataController.getFilteredSessions(criteria)
-    resultsPane.content = new VBox {
-      spacing = 10
-      padding = Insets(10)
-      children = filteredSessions.map { session =>
+
+    // Compute date range
+    val dateRangeStr = if filteredSessions.isEmpty then
+      "No results found"
+    else
+      val dates = filteredSessions.map(s => LocalDate.parse(s.date))
+      val earliest = criteria.startDate.map(LocalDate.parse).getOrElse(dates.min)
+      val latest = criteria.endDate.map(LocalDate.parse).getOrElse(dates.max)
+      if criteria.startDate.isEmpty && criteria.endDate.isEmpty then s"Showing results from $earliest to $latest (All results)"
+      else s"Showing results from $earliest to $latest"
+
+    dateRangeText.text = dateRangeStr
+
+    val searchType = searchTypeCombo.value.value
+    resultsPane.content = searchType match {
+      case "Sessions" =>
         new VBox {
-          spacing = 5
+          spacing = 10
           padding = Insets(10)
-          style =
-            "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5); -fx-background-radius: 10; -fx-border-radius: 10;"
-          effect = dropShadow
-          children = Seq(
-            new HBox {
-              alignment = Pos.TopCenter
-              spacing = 10
+          children = filteredSessions.sortBy(_.date).map { session =>
+            new VBox {
+              spacing = 5
+              padding = Insets(10)
+              style =
+                "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5); -fx-background-radius: 10; -fx-border-radius: 10;"
+              effect = dropShadow
               children = Seq(
                 new HBox {
-                  alignment = Pos.TopLeft
-                  children = new Text(
-                    s"Session ${session.id}  -  ${session.date}  -  ${session.location}  -  ${session.duration} min  -  ${if session.others then "With others" else "Alone"}"
-                  ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
-                },
-                new Region{
-                  HBox.setHgrow(this, Priority.Always)
-                },
-                new HBox {
-                  alignment = Pos.TopRight
+                  alignment = Pos.TopCenter
                   spacing = 10
                   children = Seq(
-                    new Button("Edit") {
-                      style = "-fx-background-color: transparent; -fx-text-fill: white;"
-                      onAction = () => {
-                        val form = new NewSessionForm((updatedSession: Session) => {
-                          updateSession(updatedSession).foreach {
-                            case true => println(s"Session ${updatedSession.id} updated successfully!")
-                            case false => println("Failed to update session.")
-                          }
-                          updateResults()
-                        }, Some(session))
-                        form.showForm()
-                      }
+                    new HBox {
+                      alignment = Pos.TopLeft
+                      children = new Text(
+                        s"${session.date}  -  ${session.location}  -  ${session.duration} min  -  ${if session.others then "With others" else "Alone"}"
+                      ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
                     },
-                    new Button("Delete") {
-                      style = "-fx-background-color: transparent; -fx-text-fill: white;"
-                      onAction = () => {
-                        val alert = new scalafx.scene.control.Alert(AlertType.Confirmation) {
-                          title = "Confirm Deletion"
-                          headerText = s"Are you sure you want to delete session ${session.id}?"
-                          buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+                    new Region{
+                      HBox.setHgrow(this, Priority.Always)
+                    },
+                    new HBox {
+                      alignment = Pos.TopRight
+                      spacing = 10
+                      children = Seq(
+                        new Button("Edit") {
+                          style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                          onAction = () => {
+                            val form = new NewSessionForm((updatedSession: Session) => {
+                              updateSession(updatedSession).foreach {
+                                case true => println(s"Session ${updatedSession.id} updated successfully!")
+                                case false => println("Failed to update session.")
+                              }
+                              updateResults()
+                            }, Some(session))
+                            form.showForm()
+                          }
+                        },
+                        new Button("Delete") {
+                          style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                          onAction = () => {
+                            val alert = new scalafx.scene.control.Alert(AlertType.Confirmation) {
+                              title = "Confirm Deletion"
+                              headerText = s"Are you sure you want to delete session ${session.id}?"
+                              buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+                            }
+                            val result = alert.showAndWait()
+                            if result.contains(ButtonType.Yes) then
+                              removeSession(session.id)
+                              updateResults()
+                          }
                         }
-                        val result = alert.showAndWait()
-                        if result.contains(ButtonType.Yes) then
-                          removeSession(session.id)
-                          updateResults()
-                      }
+                      )
                     }
                   )
                 }
-              )
+              )  ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
+                new Text(
+                  s"${route.difficulty.levelStr} - " +
+                    s"Attempts: ${
+                        if route.attempts == 0 then "N/A" else route.attempts
+                      }  |  " +
+                    s"Style: ${if route.style.isEmpty then "N/A" else route.style}  |  " +
+                    s"Comment: ${
+                        if route.comment.isEmpty then "N/A" else route.comment
+                      }"
+                ) { style = "-fx-font-size: 12px; -fx-fill: #EAEAEA;" }
+              }
             }
-          )  ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
-            new Text(
-              s"${route.difficulty.levelStr} - " +
-                s"Attempts: ${
-                    if route.attempts == 0 then "N/A" else route.attempts
-                  }  |  " +
-                s"Style: ${if route.style.isEmpty then "N/A" else route.style}  |  " +
-                s"Comment: ${
-                    if route.comment.isEmpty then "N/A" else route.comment
-                  }"
-            ) { style = "-fx-font-size: 12px; -fx-fill: #EAEAEA;" }
           }
         }
-      }
+
+      case "Routes" =>
+        val allRoutes = filteredSessions.flatMap { session =>
+          session.routes.map { route =>
+            (route)
+          }
+        }.sortBy(_.difficulty.levelNum)
+        if allRoutes.isEmpty then
+          new VBox()
+        else
+          new VBox {
+            spacing = 5
+            padding = Insets(10)
+            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            children = allRoutes.map { case (route) =>
+              new Text(
+                s"${route.difficulty.levelStr} - " +
+                  s"Attempts: ${if route.attempts == 0 then "N/A" else route.attempts} | " +
+                  s"Style: ${if route.style.isEmpty then "N/A" else route.style} | " +
+                  s"Comment: ${if route.comment.isEmpty then "N/A" else route.comment}"
+              ) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+            }
+          }
+
+      case "Locations" =>
+        val locations = filteredSessions.map(_.location).distinct.sorted
+        if locations.isEmpty then
+          new VBox()
+        else
+          new VBox {
+            spacing = 5
+            padding = Insets(10)
+            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            children = locations.map { location =>
+              new Text(location) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+            }
+          }
+
+      case "Durations" =>
+        val durations = filteredSessions.map(_.duration).distinct.sorted
+        if durations.isEmpty then
+          new VBox()
+        else
+          new VBox {
+            spacing = 5
+            padding = Insets(10)
+            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            children = durations.map { duration =>
+              new Text(s"$duration min") { style = "-fx-font-size: 14px; -fx-fill: white;" }
+            }
+          }
     }
   }
 }

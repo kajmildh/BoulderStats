@@ -200,7 +200,7 @@ class CalendarContent extends BorderPane {
       val sessionLabels = ListBuffer[Label]()
       for i <- sessionNames do
         val sessionLabel = new Label(if (sessionCount > 0) then i else "") {
-          style = "-fx-text-fill: #FF3DFF; -fx-font-size: 8px"
+          style = "-fx-text-fill: #FF3DFF; -fx-font-size: 10px"
         }
         sessionLabels += sessionLabel
       val dayContainer = if (date == LocalDate.now && isCurrentMonth) {
@@ -223,7 +223,7 @@ class CalendarContent extends BorderPane {
       }
 
       val cell = new VBox {
-        children = Seq(dayBox) ++ (if (date == LocalDate.now) then sessionLabels.take(3) else sessionLabels.take(4))
+        children = Seq(dayBox) ++ (if (date == LocalDate.now) then sessionLabels.take(2) else sessionLabels.take(3))
         alignment = Pos.TopLeft
         minWidth = 60
         minHeight = 60
