@@ -25,19 +25,19 @@ object NavigationBar:
       style = if selectedScene.value == Scenes.Calendar then baseStyle + selectedStyle else baseStyle
       onAction = () => selectedScene.value = Scenes.Calendar
 
-    val statsButton = new Button("📊"):
+    val statsTabButton = new Button("📊"):
       focusTraversable = false
-      style = if selectedScene.value == Scenes.Stats then baseStyle + selectedStyle else baseStyle
-      onAction = () => selectedScene.value = Scenes.Stats
+      style = if selectedScene.value == Scenes.StatsTab then baseStyle + selectedStyle else baseStyle
+      onAction = () => selectedScene.value = Scenes.StatsTab
 
     selectedScene.onChange { (_, _, newValue) =>
       homeButton.style = if newValue == Scenes.Home then baseStyle + selectedStyle else baseStyle
       calendarButton.style = if newValue == Scenes.Calendar then baseStyle + selectedStyle else baseStyle
-      statsButton.style = if newValue == Scenes.Stats then baseStyle + selectedStyle else baseStyle
+      statsTabButton.style = if newValue == Scenes.StatsTab then baseStyle + selectedStyle else baseStyle
     }
 
     new HBox:
       spacing = 30
       alignment = Pos.Center
       style = "-fx-background-color: #1A1A1A; -fx-padding: 10px;"
-      children = Seq(calendarButton, homeButton, statsButton)
+      children = Seq(calendarButton, homeButton, statsTabButton)

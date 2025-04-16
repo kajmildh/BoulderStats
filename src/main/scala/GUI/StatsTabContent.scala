@@ -11,7 +11,7 @@ import scalafx.Includes.*
 enum StatsTab:
   case Stats, Data
 
-class StatsContent extends BorderPane:
+class StatsTabContent extends BorderPane:
   style = "-fx-background-color: linear-gradient(to bottom, #3D1F7A, #22224F); -fx-padding: 20px;"
   effect = dropShadow
 
@@ -41,15 +41,7 @@ class StatsContent extends BorderPane:
     children = Seq(statsTabButton, dataTabButton)
 
   // Create content for the Stats tab
-  val statsContentPane = new VBox:
-    alignment = Pos.Center
-    spacing = 20
-    style = "-fx-background-color: transparent; -fx-padding: 20px;"
-    effect = dropShadow
-    children = Seq(
-      new Text("Stats Tab Content"):
-        style = "-fx-font-size: 24px; -fx-fill: white;"
-    )
+  val statsContentPane = new StatsContent
 
   // Create content for the Data tab
   val dataContentPane = new DataContent

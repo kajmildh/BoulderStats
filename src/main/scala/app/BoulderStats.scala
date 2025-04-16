@@ -6,11 +6,11 @@ import scalafx.scene.Scene
 import scalafx.scene.layout.BorderPane
 import scalafx.scene.paint.Color
 import scalafx.Includes.*
-import GUI.{CalendarContent, HomeContent, NavigationBar, StatsContent}
+import GUI.{CalendarContent, HomeContent, NavigationBar, StatsTabContent}
 import scalafx.scene.effect.DropShadow
 
 enum Scenes:
-  case Home, Calendar, Stats
+  case Home, Calendar, StatsTab
   
 val dropShadow = new DropShadow:
       radius = 5
@@ -30,7 +30,7 @@ object BoulderStats extends JFXApp3:
 
     lazy val homeContent: HomeContent = new HomeContent
     lazy val calendarContent: CalendarContent = new CalendarContent
-    lazy val statsContent: StatsContent = new StatsContent
+    lazy val statsTabContent: StatsTabContent = new StatsTabContent
 
     mainLayout.center = homeContent
 
@@ -38,7 +38,7 @@ object BoulderStats extends JFXApp3:
       newValue match
         case Scenes.Home     => mainLayout.center = homeContent
         case Scenes.Calendar => mainLayout.center = calendarContent
-        case Scenes.Stats    => mainLayout.center = statsContent
+        case Scenes.StatsTab    => mainLayout.center = statsTabContent
     }
 
     stage = new JFXApp3.PrimaryStage:
