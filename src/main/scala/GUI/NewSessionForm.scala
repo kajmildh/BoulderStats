@@ -20,7 +20,7 @@ import scalafx.stage.Stage
 class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = None) extends VBox {
   alignment = Pos.TopCenter
   spacing = 3
-  style = "-fx-background-color: linear-gradient(to bottom, #172331, #1A1E23); -fx-padding: 20px;"
+  style = "-fx-background-color: linear-gradient(to bottom, #122230, #0E1A25); -fx-padding: 20px;"
   effect = dropShadow
 
   // Styles for valid and invalid fields

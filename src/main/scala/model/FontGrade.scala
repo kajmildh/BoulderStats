@@ -30,7 +30,7 @@ object FontGrade:
     "9A" -> 15.0
   )
 
-  private val reverseMapping: Map[Double, String] = gradeMapping.map(_.swap)
+  val reverseMapping: Map[Double, String] = gradeMapping.map(_.swap)
 
   def fromString(levelStr: String): Option[FontGrade] =
     gradeMapping.get(levelStr).map(num => FontGrade(levelStr, num))

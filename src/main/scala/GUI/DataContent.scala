@@ -242,7 +242,7 @@ class DataContent extends VBox {
               spacing = 5
               padding = Insets(10)
               style =
-                "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5); -fx-background-radius: 10; -fx-border-radius: 10;"
+                "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080); -fx-background-radius: 10; -fx-border-radius: 10;"
               effect = dropShadow
               children = Seq(
                 new HBox {
@@ -252,7 +252,7 @@ class DataContent extends VBox {
                     new HBox {
                       alignment = Pos.TopLeft
                       children = new Text(
-                        s"${session.date}  -  ${session.location}  -  ${session.duration} min  -  ${if session.others then "With others" else "Alone"}"
+                        s"${session.date}\n${session.location}  ${session.duration} min  ${if session.others then "With others" else "Alone"}"
                       ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
                     },
                     new Region{
@@ -321,7 +321,7 @@ class DataContent extends VBox {
           new VBox {
             spacing = 5
             padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
             children = allRoutes.map { case (route) =>
               new Text(
                 s"${route.difficulty.levelStr} - " +
@@ -340,7 +340,7 @@ class DataContent extends VBox {
           new VBox {
             spacing = 5
             padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
             children = locations.map { location =>
               new Text(location) { style = "-fx-font-size: 14px; -fx-fill: white;" }
             }
@@ -354,7 +354,7 @@ class DataContent extends VBox {
           new VBox {
             spacing = 5
             padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #DD33FF, #9D00E5);"
+            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
             children = durations.map { duration =>
               new Text(s"$duration min") { style = "-fx-font-size: 14px; -fx-fill: white;" }
             }

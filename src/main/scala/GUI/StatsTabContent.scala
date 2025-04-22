@@ -3,7 +3,6 @@ package GUI
 import app.dropShadow
 import scalafx.scene.layout.{BorderPane, HBox, VBox}
 import scalafx.scene.control.Button
-import scalafx.scene.text.Text
 import scalafx.geometry.Pos
 import scalafx.beans.property.ObjectProperty
 import scalafx.Includes.*
@@ -35,7 +34,7 @@ class StatsTabContent extends BorderPane:
 
   // Top navigation bar for the sub-tabs
   val topNavigation = new HBox:
-    spacing = 20
+    spacing = 10
     alignment = Pos.Center
     style = "-fx-padding: 10px;"
     children = Seq(statsTabButton, dataTabButton)
