@@ -1,0 +1,80 @@
+{
+  "duration" : 160,
+  "location" : "Ristikko",
+  "routes" : [ {
+    "difficulty" : {
+      "levelStr" : "6B",
+      "levelNum" : 7
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6B+",
+      "levelNum" : 7.5
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C",
+      "levelNum" : 8
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C+",
+      "levelNum" : 8.5
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 6,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 3,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A+",
+      "levelNum" : 9.5
+    },
+    "attempts" : 3,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6A",
+      "levelNum" : 6
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  } ],
+  "others" : true,
+  "id" : "007",
+  "date" : "2025-02-15"
+}

@@ -1,0 +1,72 @@
+{
+  "duration" : 90,
+  "location" : "Konala",
+  "routes" : [ {
+    "difficulty" : {
+      "levelStr" : "6A",
+      "levelNum" : 6
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6B",
+      "levelNum" : 7
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6B",
+      "levelNum" : 7
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C",
+      "levelNum" : 8
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C",
+      "levelNum" : 8
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A+",
+      "levelNum" : 9.5
+    },
+    "attempts" : 5,
+    "style" : "",
+    "comment" : ""
+  } ],
+  "others" : false,
+  "id" : "003",
+  "date" : "2025-01-11"
+}

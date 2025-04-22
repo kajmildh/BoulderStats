@@ -1,0 +1,48 @@
+{
+  "duration" : 140,
+  "location" : "Redi",
+  "routes" : [ {
+    "difficulty" : {
+      "levelStr" : "6B",
+      "levelNum" : 7
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C+",
+      "levelNum" : 8.5
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C+",
+      "levelNum" : 8.5
+    },
+    "attempts" : 3,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 4,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7B",
+      "levelNum" : 10
+    },
+    "attempts" : 3,
+    "style" : "",
+    "comment" : ""
+  } ],
+  "others" : false,
+  "id" : "008",
+  "date" : "2025-02-19"
+}

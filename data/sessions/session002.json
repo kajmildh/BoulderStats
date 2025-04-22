@@ -1,0 +1,16 @@
+{
+  "duration" : 130,
+  "location" : "Salmisaari",
+  "routes" : [ {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  } ],
+  "others" : true,
+  "id" : "002",
+  "date" : "2025-01-08"
+}

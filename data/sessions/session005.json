@@ -1,0 +1,56 @@
+{
+  "duration" : 105,
+  "location" : "Ristikko",
+  "routes" : [ {
+    "difficulty" : {
+      "levelStr" : "5",
+      "levelNum" : 5
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6A",
+      "levelNum" : 6
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C",
+      "levelNum" : 8
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "6C",
+      "levelNum" : 8
+    },
+    "attempts" : 1,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7A",
+      "levelNum" : 9
+    },
+    "attempts" : 2,
+    "style" : "",
+    "comment" : ""
+  }, {
+    "difficulty" : {
+      "levelStr" : "7B",
+      "levelNum" : 10
+    },
+    "attempts" : 6,
+    "style" : "",
+    "comment" : ""
+  } ],
+  "others" : false,
+  "id" : "005",
+  "date" : "2025-02-02"
+}
