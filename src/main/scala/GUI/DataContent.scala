@@ -1,7 +1,7 @@
 package GUI
 
 import app.dropShadow
-import controller.DataController
+import controller.{DataController, SessionManager}
 import controller.SessionManager.{removeSession, updateSession}
 import model.{FilterCriteria, FontGrade, Session}
 import scalafx.scene.layout.{BorderPane, ColumnConstraints, GridPane, HBox, Priority, Region, VBox}
@@ -10,6 +10,7 @@ import scalafx.scene.text.Text
 import scalafx.geometry.{HPos, Insets, Pos}
 import scalafx.Includes.*
 import scalafx.scene.control.Alert.AlertType
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -237,6 +238,8 @@ class DataContent extends VBox {
   private def isValidDuration(duration: String): Boolean =
     duration.toIntOption.exists(d => d > 0 && d < 1440)
 
+  SessionManager.addListener(() => updateResults())
+
   // Update results based on filter inputs
   private def updateResults(): Unit = {
     startDateField.style = validStyle
@@ -347,7 +350,9 @@ class DataContent extends VBox {
                             onAction = () => {
                               val form = new NewSessionForm((updatedSession: Session) => {
                                 updateSession(updatedSession).foreach {
-                                  case true => println(s"Session ${updatedSession.id} updated successfully!")
+                                  case true =>
+                                    SessionManager.notifyListeners()
+                                    println(s"Session ${updatedSession.id} updated successfully!")
                                   case false => println("Failed to update session.")
                                 }
                                 updateResults()
@@ -366,6 +371,7 @@ class DataContent extends VBox {
                               val result = alert.showAndWait()
                               if result.contains(ButtonType.Yes) then
                                 removeSession(session.id)
+                                SessionManager.notifyListeners()
                                 updateResults()
                             }
                           }

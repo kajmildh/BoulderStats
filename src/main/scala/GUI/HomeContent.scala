@@ -21,7 +21,9 @@ class HomeContent extends VBox:
     onAction = () =>
       val form = new NewSessionForm((session: Session) => {
         SessionManager.addSesssion(session) match
-          case Some(true) => println(s"Session ${session.id} saved successfully!")
+          case Some(true) =>
+            SessionManager.notifyListeners()
+            println(s"Session ${session.id} saved successfully!")
           case Some(false) => println("Failed to save session.")
           case None => println("Unexpected error while saving session.")
       })
@@ -34,11 +36,19 @@ class HomeContent extends VBox:
   }
   gradeBarChart.setData(allRoutes)
 
-  val maxGrade = ClimbingStats.getMaxGrade(allRoutes)
-  val maxGradeStr = maxGrade.map(_.levelStr).getOrElse("N/A")
-  val maxGradeText = new Text(s"Max grade: $maxGradeStr") {
+  val maxGradeText = new Text("") {
     style = "-fx-font-size: 18px; -fx-fill: white;"
   }
+
+  private def updateCharts(): Unit =
+    val allRoutes = SessionManager.getAllRoutes
+    gradeBarChart.setData(allRoutes)
+    val maxGrade = ClimbingStats.getMaxGrade(allRoutes)
+    maxGradeText.text = s"Max grade: ${maxGrade.map(_.levelStr).getOrElse("N/A")}"
+
+  updateCharts()
+
+  SessionManager.addListener(() => updateCharts())
 
   val statsSection = new VBox {
     alignment = Pos.Center

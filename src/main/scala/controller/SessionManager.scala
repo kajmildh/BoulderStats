@@ -5,6 +5,14 @@ import storage._
 
 object SessionManager:
 
+  private var listeners: Seq[() => Unit] = Seq.empty
+
+  def addListener(listener: () => Unit): Unit =
+    listeners = listeners :+ listener
+
+  def notifyListeners(): Unit =
+    listeners.foreach(_.apply())
+
   def addSesssion(session: Session): Option[Boolean] =
     FileHandler.saveSession(session).flatMap { saved =>
     if saved then

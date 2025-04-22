@@ -168,6 +168,9 @@ class CalendarContent extends BorderPane {
   // Initial population of the grids
   updateMonthGrid()
   updateWeekGrid()
+  
+  SessionManager.addListener(() => updateWeekGrid())
+  SessionManager.addListener(() => updateMonthGrid())
 
 
   def updateMonthGrid(): Unit = {

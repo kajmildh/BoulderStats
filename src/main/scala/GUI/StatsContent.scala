@@ -1,7 +1,7 @@
 package GUI
 
 import app.dropShadow
-import controller.{AverageDifficultyCalculator, DataController, HighestGradeCalculator, SessionDurationCalculator, StatCalculator, TotalSessionsCalculator}
+import controller.{AverageDifficultyCalculator, DataController, HighestGradeCalculator, SessionDurationCalculator, SessionManager, StatCalculator, TotalSessionsCalculator}
 import model.{FilterCriteria, Session}
 import scalafx.scene.layout.{HBox, Priority, VBox}
 import scalafx.scene.control.{Button, ComboBox, TextField}
@@ -145,6 +145,8 @@ class StatsContent extends HBox {
       date == formattedBack
     catch
       case _: DateTimeParseException => false
+      
+  SessionManager.addListener(() => calculateStat())
 
   private def calculateStat(): Unit =
     startDateField.style = validStyle
