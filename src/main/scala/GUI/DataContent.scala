@@ -11,11 +11,17 @@ import scalafx.geometry.{HPos, Insets, Pos}
 import scalafx.Includes.*
 import scalafx.scene.control.Alert.AlertType
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 class DataContent extends VBox {
   alignment = Pos.TopCenter
   spacing = 10
   style = "-fx-background-color: transparent; -fx-padding: 20px;"
+
+  private val validStyle = "-fx-background-color: white; -fx-text-fill: black;"
+  private val invalidStyle = "-fx-background-color: white; -fx-text-fill: black; -fx-border-color: red; -fx-border-width: 2;"
+  private val errorTextStyle = "-fx-font-size: 12px; -fx-fill: #FF5555; -fx-effect: dropshadow(gaussian, #000000, 2, 0, 0, 1);"
 
   // Filter input fields
   val startDateField = new TextField {
@@ -71,6 +77,28 @@ class DataContent extends VBox {
     alignment = Pos.Center
   }
 
+  val startDateError = new Text("") { style = errorTextStyle }
+  val endDateError = new Text("") { style = errorTextStyle }
+  val minDurationError = new Text("") { style = errorTextStyle }
+  val maxDurationError = new Text("") { style = errorTextStyle }
+
+  val startDateVBox = new VBox {
+    spacing = 2
+    children = Seq(startDateField, startDateError)
+  }
+  val endDateVBox = new VBox {
+    spacing = 2
+    children = Seq(endDateField, endDateError)
+  }
+  val minDurationVBox = new VBox {
+    spacing = 2
+    children = Seq(minDurationField, minDurationError)
+  }
+  val maxDurationVBox = new VBox {
+    spacing = 2
+    children = Seq(maxDurationField, maxDurationError)
+  }
+
   private val searchTypeCombo = new ComboBox[String](Seq("Sessions", "Routes", "Locations", "Durations")) {
     value = "Sessions"
     style = "-fx-background-color: white;"
@@ -95,21 +123,21 @@ class DataContent extends VBox {
   val startDateLabel = new Label("Start Date:") { style = "-fx-text-fill: white;" }
   gridPane.add(startDateLabel, 0, 0)
   GridPane.setHalignment(startDateLabel, HPos.Left)
-  gridPane.add(startDateField, 1, 0)
+    gridPane.add(startDateVBox, 1, 0)
   val endDateLabel = new Label("End Date:") { style = "-fx-text-fill: white;" }
   gridPane.add(endDateLabel, 2, 0)
   GridPane.setHalignment(endDateLabel, HPos.Left)
-  gridPane.add(endDateField, 3, 0)
+  gridPane.add(endDateVBox, 3, 0)
 
   // Duration filters (Row 1)
   val minDurationLabel = new Label("Min Duration:") { style = "-fx-text-fill: white;" }
   gridPane.add(minDurationLabel, 0, 1)
   GridPane.setHalignment(minDurationLabel, HPos.Left)
-  gridPane.add(minDurationField, 1, 1)
+  gridPane.add(minDurationVBox, 1, 1)
   val maxDurationLabel = new Label("Max Duration:") { style = "-fx-text-fill: white;" }
   gridPane.add(maxDurationLabel, 2, 1)
   GridPane.setHalignment(maxDurationLabel, HPos.Left)
-  gridPane.add(maxDurationField, 3, 1)
+  gridPane.add(maxDurationVBox, 3, 1)
 
   // Difficulty filters (Row 2), assuming ComboBoxes
   val minDifficultyLabel = new Label("Min Difficulty:") { style = "-fx-text-fill: white;" }
@@ -197,168 +225,223 @@ class DataContent extends VBox {
     updateResults() // Refresh results with no filters
   }
 
+  private def isValidDate(date: String): Boolean =
+    try
+      val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+      val parsedDate = LocalDate.parse(date, formatter)
+      val formattedBack = parsedDate.format(formatter)
+      date == formattedBack
+    catch
+      case _: DateTimeParseException => false
+
+  private def isValidDuration(duration: String): Boolean =
+    duration.toIntOption.exists(d => d > 0 && d < 1440)
+
   // Update results based on filter inputs
   private def updateResults(): Unit = {
-    val criteria = FilterCriteria(
-      startDate = Option(startDateField.text.value.trim).filter(_.nonEmpty),
-      endDate = Option(endDateField.text.value.trim).filter(_.nonEmpty),
-      location = Option(locationField.text.value.trim).filter(_.nonEmpty),
-      minDifficulty = Option(minDifficultyCombo.value.value).filter(_ != "Any"),
-      maxDifficulty = Option(maxDifficultyCombo.value.value).filter(_ != "Any"),
-      others = othersCombo.value.value match {
-        case "Yes" => Some(true)
-        case "No"  => Some(false)
-        case "Any" => None
-      },
-      minDuration = Option(minDurationField.text.value.trim)
-        .filter(_.nonEmpty)
-        .map(_.toInt),
-      maxDuration =
-        Option(maxDurationField.text.value.trim).filter(_.nonEmpty).map(_.toInt)
-    )
+    startDateField.style = validStyle
+    endDateField.style = validStyle
+    minDurationField.style = validStyle
+    maxDurationField.style = validStyle
+    startDateError.text = ""
+    endDateError.text = ""
+    minDurationError.text = ""
+    maxDurationError.text = ""
 
-    val filteredSessions = DataController.getFilteredSessions(criteria)
+    var isValid = true
 
-    // Compute date range
-    val dateRangeStr = if filteredSessions.isEmpty then
-      "No results found"
-    else
-      val dates = filteredSessions.map(s => LocalDate.parse(s.date))
-      val earliest = criteria.startDate.map(LocalDate.parse).getOrElse(dates.min)
-      val latest = criteria.endDate.map(LocalDate.parse).getOrElse(dates.max)
-      if criteria.startDate.isEmpty && criteria.endDate.isEmpty then s"Showing results from $earliest to $latest (All results)"
-      else s"Showing results from $earliest to $latest"
+    // Validate start date
+    val startDateText = startDateField.text.value.trim
+    if (startDateText.nonEmpty && !isValidDate(startDateText)) then
+      startDateField.style = invalidStyle
+      startDateError.text = "Invalid date format"
+      isValid = false
 
-    dateRangeText.text = dateRangeStr
+    // Validate end date
+    val endDateText = endDateField.text.value.trim
+    if (endDateText.nonEmpty && !isValidDate(endDateText)) then
+      endDateField.style = invalidStyle
+      endDateError.text = "Invalid date format"
+      isValid = false
 
-    val searchType = searchTypeCombo.value.value
-    resultsPane.content = searchType match {
-      case "Sessions" =>
-        new VBox {
-          spacing = 10
-          padding = Insets(10)
-          children = filteredSessions.sortBy(_.date).map { session =>
-            new VBox {
-              spacing = 5
-              padding = Insets(10)
-              style =
-                "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080); -fx-background-radius: 10; -fx-border-radius: 10;"
-              effect = dropShadow
-              children = Seq(
-                new HBox {
-                  alignment = Pos.TopCenter
-                  spacing = 10
-                  children = Seq(
-                    new HBox {
-                      alignment = Pos.TopLeft
-                      children = new Text(
-                        s"${session.date}\n${session.location}  ${session.duration} min  ${if session.others then "With others" else "Alone"}"
-                      ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
-                    },
-                    new Region{
-                      HBox.setHgrow(this, Priority.Always)
-                    },
-                    new HBox {
-                      alignment = Pos.TopRight
-                      spacing = 10
-                      children = Seq(
-                        new Button("Edit") {
-                          style = "-fx-background-color: transparent; -fx-text-fill: white;"
-                          onAction = () => {
-                            val form = new NewSessionForm((updatedSession: Session) => {
-                              updateSession(updatedSession).foreach {
-                                case true => println(s"Session ${updatedSession.id} updated successfully!")
-                                case false => println("Failed to update session.")
-                              }
-                              updateResults()
-                            }, Some(session))
-                            form.showForm()
-                          }
-                        },
-                        new Button("Delete") {
-                          style = "-fx-background-color: transparent; -fx-text-fill: white;"
-                          onAction = () => {
-                            val alert = new scalafx.scene.control.Alert(AlertType.Confirmation) {
-                              title = "Confirm Deletion"
-                              headerText = s"Are you sure you want to delete session ${session.id}?"
-                              buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+    // Validate min duration
+    val minDurationText = minDurationField.text.value.trim
+    if (minDurationText.nonEmpty && !isValidDuration(minDurationText)) then
+      minDurationField.style = invalidStyle
+      minDurationError.text = "Must be between 1 and 1439"
+      isValid = false
+
+    // Validate max duration
+    val maxDurationText = maxDurationField.text.value.trim
+    if (maxDurationText.nonEmpty && !isValidDuration(maxDurationText)) then
+      maxDurationField.style = invalidStyle
+      maxDurationError.text = "Must be between 1 and 1439"
+      isValid = false
+
+    if isValid then
+      val criteria = FilterCriteria(
+        startDate = Option(startDateField.text.value.trim).filter(_.nonEmpty),
+        endDate = Option(endDateField.text.value.trim).filter(_.nonEmpty),
+        location = Option(locationField.text.value.trim).filter(_.nonEmpty),
+        minDifficulty = Option(minDifficultyCombo.value.value).filter(_ != "Any"),
+        maxDifficulty = Option(maxDifficultyCombo.value.value).filter(_ != "Any"),
+        others = othersCombo.value.value match {
+          case "Yes" => Some(true)
+          case "No"  => Some(false)
+          case "Any" => None
+        },
+        minDuration = Option(minDurationField.text.value.trim)
+          .filter(_.nonEmpty)
+          .map(_.toInt),
+        maxDuration =
+          Option(maxDurationField.text.value.trim).filter(_.nonEmpty).map(_.toInt)
+      )
+
+      val filteredSessions = DataController.getFilteredSessions(criteria)
+
+      // Compute date range
+      val dateRangeStr = if filteredSessions.isEmpty then
+        "No results found"
+      else
+        val dates = filteredSessions.map(s => LocalDate.parse(s.date))
+        val earliest = criteria.startDate.map(LocalDate.parse).getOrElse(dates.min)
+        val latest = criteria.endDate.map(LocalDate.parse).getOrElse(dates.max)
+        if criteria.startDate.isEmpty && criteria.endDate.isEmpty then s"Showing results from $earliest to $latest (All results)"
+        else s"Showing results from $earliest to $latest"
+
+      dateRangeText.text = dateRangeStr
+
+      val searchType = searchTypeCombo.value.value
+      resultsPane.content = searchType match {
+        case "Sessions" =>
+          new VBox {
+            spacing = 10
+            padding = Insets(10)
+            children = filteredSessions.sortBy(_.date).map { session =>
+              new VBox {
+                spacing = 5
+                padding = Insets(10)
+                style =
+                  "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080); -fx-background-radius: 10; -fx-border-radius: 10;"
+                effect = dropShadow
+                children = Seq(
+                  new HBox {
+                    alignment = Pos.TopCenter
+                    spacing = 10
+                    children = Seq(
+                      new HBox {
+                        alignment = Pos.TopLeft
+                        children = new Text(
+                          s"${session.date}\n${session.location}  ${session.duration} min  ${if session.others then "With others" else "Alone"}"
+                        ) { style = "-fx-font-size: 16px; -fx-fill: white;" }
+                      },
+                      new Region{
+                        HBox.setHgrow(this, Priority.Always)
+                      },
+                      new HBox {
+                        alignment = Pos.TopRight
+                        spacing = 10
+                        children = Seq(
+                          new Button("Edit") {
+                            style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                            onAction = () => {
+                              val form = new NewSessionForm((updatedSession: Session) => {
+                                updateSession(updatedSession).foreach {
+                                  case true => println(s"Session ${updatedSession.id} updated successfully!")
+                                  case false => println("Failed to update session.")
+                                }
+                                updateResults()
+                              }, Some(session))
+                              form.showForm()
                             }
-                            val result = alert.showAndWait()
-                            if result.contains(ButtonType.Yes) then
-                              removeSession(session.id)
-                              updateResults()
+                          },
+                          new Button("Delete") {
+                            style = "-fx-background-color: transparent; -fx-text-fill: white;"
+                            onAction = () => {
+                              val alert = new scalafx.scene.control.Alert(AlertType.Confirmation) {
+                                title = "Confirm Deletion"
+                                headerText = s"Are you sure you want to delete session ${session.id}?"
+                                buttonTypes = Seq(ButtonType.Yes, ButtonType.No)
+                              }
+                              val result = alert.showAndWait()
+                              if result.contains(ButtonType.Yes) then
+                                removeSession(session.id)
+                                updateResults()
+                            }
                           }
-                        }
-                      )
-                    }
-                  )
+                        )
+                      }
+                    )
+                  }
+                )  ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
+                  new Text(
+                    s"${route.difficulty.levelStr} - " +
+                      s"Attempts: ${
+                          if route.attempts == 0 then "N/A" else route.attempts
+                        }  |  " +
+                      s"Style: ${if route.style.isEmpty then "N/A" else route.style}  |  " +
+                      s"Comment: ${
+                          if route.comment.isEmpty then "N/A" else route.comment
+                        }"
+                  ) { style = "-fx-font-size: 12px; -fx-fill: #EAEAEA;" }
                 }
-              )  ++ session.routes.sortBy(a => a.difficulty.levelNum).map { route =>
-                new Text(
-                  s"${route.difficulty.levelStr} - " +
-                    s"Attempts: ${
-                        if route.attempts == 0 then "N/A" else route.attempts
-                      }  |  " +
-                    s"Style: ${if route.style.isEmpty then "N/A" else route.style}  |  " +
-                    s"Comment: ${
-                        if route.comment.isEmpty then "N/A" else route.comment
-                      }"
-                ) { style = "-fx-font-size: 12px; -fx-fill: #EAEAEA;" }
               }
             }
           }
-        }
 
-      case "Routes" =>
-        val allRoutes = filteredSessions.flatMap { session =>
-          session.routes.map { route =>
-            (route)
-          }
-        }.sortBy(_.difficulty.levelNum)
-        if allRoutes.isEmpty then
-          new VBox()
-        else
-          new VBox {
-            spacing = 5
-            padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
-            children = allRoutes.map { case (route) =>
-              new Text(
-                s"${route.difficulty.levelStr} - " +
-                  s"Attempts: ${if route.attempts == 0 then "N/A" else route.attempts} | " +
-                  s"Style: ${if route.style.isEmpty then "N/A" else route.style} | " +
-                  s"Comment: ${if route.comment.isEmpty then "N/A" else route.comment}"
-              ) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+        case "Routes" =>
+          val allRoutes = filteredSessions.flatMap { session =>
+            session.routes.map { route =>
+              (route)
             }
-          }
+          }.sortBy(_.difficulty.levelNum)
+          if allRoutes.isEmpty then
+            new VBox()
+          else
+            new VBox {
+              spacing = 5
+              padding = Insets(10)
+              style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
+              children = allRoutes.map { case (route) =>
+                new Text(
+                  s"${route.difficulty.levelStr} - " +
+                    s"Attempts: ${if route.attempts == 0 then "N/A" else route.attempts} | " +
+                    s"Style: ${if route.style.isEmpty then "N/A" else route.style} | " +
+                    s"Comment: ${if route.comment.isEmpty then "N/A" else route.comment}"
+                ) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+              }
+            }
 
-      case "Locations" =>
-        val locations = filteredSessions.map(_.location).distinct.sorted
-        if locations.isEmpty then
-          new VBox()
-        else
-          new VBox {
-            spacing = 5
-            padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
-            children = locations.map { location =>
-              new Text(location) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+        case "Locations" =>
+          val locations = filteredSessions.map(_.location).distinct.sorted
+          if locations.isEmpty then
+            new VBox()
+          else
+            new VBox {
+              spacing = 5
+              padding = Insets(10)
+              style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
+              children = locations.map { location =>
+                new Text(location) { style = "-fx-font-size: 14px; -fx-fill: white;" }
+              }
             }
-          }
 
-      case "Durations" =>
-        val durations = filteredSessions.map(_.duration).distinct.sorted
-        if durations.isEmpty then
-          new VBox()
-        else
-          new VBox {
-            spacing = 5
-            padding = Insets(10)
-            style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
-            children = durations.map { duration =>
-              new Text(s"$duration min") { style = "-fx-font-size: 14px; -fx-fill: white;" }
+        case "Durations" =>
+          val durations = filteredSessions.map(_.duration).distinct.sorted
+          if durations.isEmpty then
+            new VBox()
+          else
+            new VBox {
+              spacing = 5
+              padding = Insets(10)
+              style = "-fx-background-color: linear-gradient(to bottom, #9D00E5, #570080);"
+              children = durations.map { duration =>
+                new Text(s"$duration min") { style = "-fx-font-size: 14px; -fx-fill: white;" }
+              }
             }
-          }
-    }
+      }
+    else
+      resultsPane.content = new VBox()
+      dateRangeText.text = "Invalid filters"
   }
 }

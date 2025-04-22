@@ -10,17 +10,38 @@ import scalafx.geometry.{Insets, Pos}
 import scalafx.Includes.*
 import scalafx.scene.layout.Priority.Always
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+
 class StatsContent extends HBox {
   style = "-fx-background-color: transparent; -fx-padding: 10px;"
   spacing = 20
 
+  private val validStyle = "-fx-background-color: white; -fx-text-fill: black;"
+  private val invalidStyle = "-fx-background-color: white; -fx-text-fill: black; -fx-border-color: red; -fx-border-width: 2;"
+  private val errorTextStyle = "-fx-font-size: 12px; -fx-fill: #FF5555; -fx-effect: dropshadow(gaussian, #000000, 2, 0, 0, 1);"
+
+  // Date fields with validation styles
   val startDateField = new TextField {
     promptText = "Start Date (YYYY-MM-DD)"
-    style = "-fx-background-color: white; -fx-text-fill: black;"
+    style = validStyle
   }
   val endDateField = new TextField {
     promptText = "End Date (YYYY-MM-DD)"
-    style = "-fx-background-color: white; -fx-text-fill: black;"
+    style = validStyle
+  }
+
+  val startDateError = new Text("") { style = errorTextStyle }
+  val endDateError = new Text("") { style = errorTextStyle }
+
+  val startDateVBox = new VBox {
+    spacing = 2
+    children = Seq(startDateField, startDateError)
+  }
+  val endDateVBox = new VBox {
+    spacing = 2
+    children = Seq(endDateField, endDateError)
   }
 
   val statCombo = new ComboBox[String](Seq(
@@ -31,6 +52,7 @@ class StatsContent extends HBox {
   )) {
     promptText = "Choose a statistic"
     style = "-fx-background-color: white;"
+    value = "Total Sessions"
   }
 
   val resultText = new Text("") {
@@ -59,8 +81,8 @@ class StatsContent extends HBox {
         children = Seq(
           new Text("Date Range") {
             style = "-fx-font-size: 16px; -fx-fill: white;"
-          }, startDateField,
-          endDateField
+          }, startDateVBox,
+          endDateVBox
         )
       },
       new VBox {
@@ -115,10 +137,40 @@ class StatsContent extends HBox {
     "Average Grade" -> AverageDifficultyCalculator
   )
 
+  private def isValidDate(date: String): Boolean =
+    try
+      val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+      val parsedDate = LocalDate.parse(date, formatter)
+      val formattedBack = parsedDate.format(formatter)
+      date == formattedBack
+    catch
+      case _: DateTimeParseException => false
+
   private def calculateStat(): Unit =
+    startDateField.style = validStyle
+    endDateField.style = validStyle
+    startDateError.text = ""
+    endDateError.text = ""
+
+    var isValid = true
+
+    // Validate start date
+    val startDateText = startDateField.text.value.trim
+    if (startDateText.nonEmpty && !isValidDate(startDateText)) then
+      startDateField.style = invalidStyle
+      startDateError.text = "Invalid date format"
+      isValid = false
+
+    // Validate end date
+    val endDateText = endDateField.text.value.trim
+    if (endDateText.nonEmpty && !isValidDate(endDateText)) then
+      endDateField.style = invalidStyle
+      endDateError.text = "Invalid date format"
+      isValid = false
+
     val selectedStatOpt = Option(statCombo.value.value)
-    selectedStatOpt match {
-      case Some(selectedStat) =>
+    (selectedStatOpt, isValid) match {
+      case (Some(selectedStat), true) =>
         val startDate = Option(startDateField.text.value.trim).filter(_.nonEmpty)
         val endDate = Option(endDateField.text.value.trim).filter(_.nonEmpty)
         val criteria = FilterCriteria(startDate = startDate, endDate = endDate)
@@ -138,9 +190,14 @@ class StatsContent extends HBox {
           case "Highest Grade Climbed" => "Highest Grade Per Session (Font)"
           case "Average Grade" => "Average Grade Per Session (Font)")
         chartTitle.text = selectedStatOpt.getOrElse("")
-      case None =>
+      case (Some(_), false) =>
+        resultText.text = "Invalid date filters"
+        chart.setData(Seq.empty, "", "")
+        chartTitle.text = ""
+      case (None, _) =>
         resultText.text = "Please select a statistic"
         chart.setData(Seq.empty, "", "")
+        chartTitle.text = ""
     }
 
 }

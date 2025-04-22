@@ -1,6 +1,7 @@
 package controller
 
-import model.{FilterCriteria, FontGrade, Session}
+import model.{FilterCriteria, FontGrade, Route, Session}
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -55,3 +56,23 @@ object DataController:
       dateMatch && locationMatch && othersMatch && difficultyMatch && durationMatch
     }.sortBy(_.date)
   }
+  
+object ClimbingStats:
+  def getGradeCounts(routes: Seq[Route]): Seq[(String, Int)] =
+    if (routes.isEmpty) return Seq.empty
+
+    val counts = routes.groupBy(_.difficulty.levelStr).mapValues(_.size).toMap
+    val maxGrade = routes.maxBy(_.difficulty.levelNum).difficulty.levelStr
+    val minGrade = if (counts.nonEmpty) routes.minBy(_.difficulty.levelNum).difficulty.levelStr else maxGrade
+
+    val allGrades = FontGrade.gradeMapping.keys.toSeq.sortBy(FontGrade.gradeMapping(_)).reverse
+    val maxGradeIndex = allGrades.indexOf(maxGrade)
+    val minGradeIndex = allGrades.indexOf(minGrade)
+    val relevantGrades = allGrades.slice(maxGradeIndex, minGradeIndex + 1)
+
+    relevantGrades.map(grade => (grade, counts.getOrElse(grade, 0)))
+
+  def getMaxGrade(routes: Seq[Route]): Option[FontGrade] =
+    if (routes.isEmpty) None
+    else Some(routes.maxBy(_.difficulty.levelNum).difficulty)
+  

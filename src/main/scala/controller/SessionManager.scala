@@ -30,6 +30,9 @@ object SessionManager:
 
   def getAllSessions: List[Session] =
     IndexHandler.loadIndex().flatMap(entry => FileHandler.loadSession(entry.id))
+    
+  def getAllRoutes: List[Route] =
+    getAllSessions.flatMap(_.routes)
 
   def getSessionsInDateRange(startDate: String, endDate: String): List[Session] =
     val allSessions = getAllSessions

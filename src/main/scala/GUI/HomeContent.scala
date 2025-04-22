@@ -1,7 +1,7 @@
 package GUI
 
 import app.dropShadow
-import controller.SessionManager
+import controller.{ClimbingStats, SessionManager}
 import model.{Route, Session}
 import scalafx.scene.layout.VBox
 import scalafx.scene.text.Text
@@ -27,11 +27,35 @@ class HomeContent extends VBox:
       })
       form.showForm()
 
-  val homeText = new Text("🏠 Home Page"):
-    style = "-fx-font-size: 24px; -fx-fill: white;"
+  val allRoutes = SessionManager.getAllRoutes
+
+  val gradeBarChart = new GradeBarChart {
+    alignment = Pos.Center
+  }
+  gradeBarChart.setData(allRoutes)
+
+  val maxGrade = ClimbingStats.getMaxGrade(allRoutes)
+  val maxGradeStr = maxGrade.map(_.levelStr).getOrElse("N/A")
+  val maxGradeText = new Text(s"Max grade: $maxGradeStr") {
+    style = "-fx-font-size: 18px; -fx-fill: white;"
+  }
+
+  val statsSection = new VBox {
+    alignment = Pos.Center
+    spacing = 10
+    maxWidth = 300
+    children = Seq(
+      new Text("Your Climbing Stats") {
+        style = "-fx-font-size: 20px; -fx-fill: white;"
+      },
+      gradeBarChart,
+      maxGradeText
+    )
+  }
 
   children = Seq(
-    homeText,
+    maxGradeText,
+    statsSection,
     newSessionButton
   )
 end HomeContent
