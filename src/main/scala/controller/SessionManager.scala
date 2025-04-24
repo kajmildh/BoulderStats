@@ -55,3 +55,5 @@ object SessionManager:
       val maxId = currentIds.map(_.toInt).max
       val nextId = maxId + 1
       f"$nextId%03d" // Format as three digits with leading zeros (e.g., "002")
+
+end SessionManager

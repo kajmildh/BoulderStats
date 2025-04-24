@@ -34,12 +34,12 @@ object BoulderStats extends JFXApp3:
 
     mainLayout.center = homeContent
 
-    selectedScene.onChange { (_, _, newValue) =>
+    selectedScene.onChange ( (_, _, newValue) =>
       newValue match
         case Scenes.Home     => mainLayout.center = homeContent
         case Scenes.Calendar => mainLayout.center = calendarContent
         case Scenes.StatsTab    => mainLayout.center = statsTabContent
-    }
+    )
 
     stage = new JFXApp3.PrimaryStage:
       title = "BoulderStats"
@@ -48,3 +48,5 @@ object BoulderStats extends JFXApp3:
       scene = new Scene:
         fill = Color.web("#23405C")
         root = mainLayout
+
+end BoulderStats

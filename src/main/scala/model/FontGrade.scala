@@ -37,3 +37,5 @@ object FontGrade:
 
   def fromDouble(levelNum: Double): Option[FontGrade] =
     reverseMapping.get(levelNum).map(str => FontGrade(str, levelNum))
+
+end FontGrade

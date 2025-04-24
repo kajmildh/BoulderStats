@@ -1,7 +1,6 @@
 package controller
 
 import model.{FilterCriteria, FontGrade, Route, Session}
-
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -9,7 +8,7 @@ object DataController:
 
   private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
-  def getFilteredSessions(criteria: FilterCriteria): List[Session] = {
+  def getFilteredSessions(criteria: FilterCriteria): List[Session] =
     val allSessions = SessionManager.getAllSessions
     allSessions.filter { session =>
       val sessionDate = LocalDate.parse(session.date, dateFormatter)
@@ -18,11 +17,11 @@ object DataController:
       val dateMatch =
         criteria.startDate.forall { start =>
           val startDate = LocalDate.parse(start, dateFormatter)
-          !sessionDate.isBefore(startDate) // sessionDate >= startDate
+          !sessionDate.isBefore(startDate)
         } &&
         criteria.endDate.forall { end =>
           val endDate = LocalDate.parse(end, dateFormatter)
-          !sessionDate.isAfter(endDate)    // sessionDate <= endDate
+          !sessionDate.isAfter(endDate)
         }
 
       // Location filter
@@ -33,7 +32,7 @@ object DataController:
 
       // Difficulty range filter
       val difficultyMatch =
-        if (criteria.minDifficulty.isDefined || criteria.maxDifficulty.isDefined) {
+        if (criteria.minDifficulty.isDefined || criteria.maxDifficulty.isDefined) then
           session.routes.nonEmpty && // Exclude sessions with no routes
           criteria.minDifficulty.forall { minGrade =>
             FontGrade.fromString(minGrade).exists { minFont =>
@@ -45,9 +44,8 @@ object DataController:
               session.routes.forall(_.difficulty.levelNum <= maxFont.levelNum)
             }
           }
-        } else {
+        else
           true // No difficulty filters, include all sessions
-        }
 
       val durationMatch =
       criteria.minDuration.forall(min => session.duration >= min) &&
@@ -55,13 +53,15 @@ object DataController:
 
       dateMatch && locationMatch && othersMatch && difficultyMatch && durationMatch
     }.sortBy(_.date)
-  }
+
+end DataController
+
   
 object ClimbingStats:
   def getGradeCounts(routes: Seq[Route]): Seq[(String, Int)] =
     if (routes.isEmpty) return Seq.empty
 
-    val counts = routes.groupBy(_.difficulty.levelStr).mapValues(_.size).toMap
+    val counts = routes.groupBy(_.difficulty.levelStr).view.mapValues(_.size).toMap
     val maxGrade = routes.maxBy(_.difficulty.levelNum).difficulty.levelStr
     val minGrade = if (counts.nonEmpty) routes.minBy(_.difficulty.levelNum).difficulty.levelStr else maxGrade
 
@@ -76,3 +76,4 @@ object ClimbingStats:
     if (routes.isEmpty) None
     else Some(routes.maxBy(_.difficulty.levelNum).difficulty)
   
+end ClimbingStats

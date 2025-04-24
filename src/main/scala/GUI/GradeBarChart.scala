@@ -14,11 +14,11 @@ class GradeBarChart extends VBox {
   def setData(routes: Seq[Route]): Unit =
     children.clear()
     val counts = ClimbingStats.getGradeCounts(routes)
-    if (counts.forall(_._2 == 0)) {
+    if (counts.forall(_._2 == 0)) then
       children.add(new Text("No climbs recorded") {
         style = "-fx-font-size: 16px; -fx-fill: white;"
       })
-    } else {
+    else
       val maxCount = counts.map(_._2).max
       val maxBarWidth = 300.0
       counts.foreach { case (grade, count) =>
@@ -44,5 +44,5 @@ class GradeBarChart extends VBox {
         }
         children.add(hbox)
       }
-    }
+  end setData
 }

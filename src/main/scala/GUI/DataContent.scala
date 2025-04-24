@@ -10,10 +10,8 @@ import scalafx.scene.text.Text
 import scalafx.geometry.{HPos, Insets, Pos}
 import scalafx.Includes.*
 import scalafx.scene.control.Alert.AlertType
-
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import java.time.format.{DateTimeFormatter, DateTimeParseException}
 
 class DataContent extends VBox {
   alignment = Pos.TopCenter
@@ -124,7 +122,7 @@ class DataContent extends VBox {
   val startDateLabel = new Label("Start Date:") { style = "-fx-text-fill: white;" }
   gridPane.add(startDateLabel, 0, 0)
   GridPane.setHalignment(startDateLabel, HPos.Left)
-    gridPane.add(startDateVBox, 1, 0)
+  gridPane.add(startDateVBox, 1, 0)
   val endDateLabel = new Label("End Date:") { style = "-fx-text-fill: white;" }
   gridPane.add(endDateLabel, 2, 0)
   GridPane.setHalignment(endDateLabel, HPos.Left)
@@ -214,7 +212,7 @@ class DataContent extends VBox {
   )
   VBox.setVgrow(splitPane, Priority.Always)
 
-  private def resetFilters(): Unit = {
+  private def resetFilters(): Unit =
     startDateField.text = ""
     endDateField.text = ""
     minDurationField.text = ""
@@ -224,7 +222,6 @@ class DataContent extends VBox {
     maxDifficultyCombo.value = "Any"
     othersCombo.value = "Any"
     updateResults() // Refresh results with no filters
-  }
 
   private def isValidDate(date: String): Boolean =
     try
@@ -238,10 +235,11 @@ class DataContent extends VBox {
   private def isValidDuration(duration: String): Boolean =
     duration.toIntOption.exists(d => d > 0 && d < 1440)
 
+  //Add listener to automatically update data results after adding, editing or removing session
   SessionManager.addListener(() => updateResults())
 
   // Update results based on filter inputs
-  private def updateResults(): Unit = {
+  private def updateResults(): Unit =
     startDateField.style = validStyle
     endDateField.style = validStyle
     minDurationField.style = validStyle
@@ -288,11 +286,11 @@ class DataContent extends VBox {
         location = Option(locationField.text.value.trim).filter(_.nonEmpty),
         minDifficulty = Option(minDifficultyCombo.value.value).filter(_ != "Any"),
         maxDifficulty = Option(maxDifficultyCombo.value.value).filter(_ != "Any"),
-        others = othersCombo.value.value match {
+        others = othersCombo.value.value match
           case "Yes" => Some(true)
           case "No"  => Some(false)
           case "Any" => None
-        },
+        ,
         minDuration = Option(minDurationField.text.value.trim)
           .filter(_.nonEmpty)
           .map(_.toInt),
@@ -315,7 +313,7 @@ class DataContent extends VBox {
       dateRangeText.text = dateRangeStr
 
       val searchType = searchTypeCombo.value.value
-      resultsPane.content = searchType match {
+      resultsPane.content = searchType match
         case "Sessions" =>
           new VBox {
             spacing = 10
@@ -445,9 +443,8 @@ class DataContent extends VBox {
                 new Text(s"$duration min") { style = "-fx-font-size: 14px; -fx-fill: white;" }
               }
             }
-      }
     else
       resultsPane.content = new VBox()
       dateRangeText.text = "Invalid filters"
-  }
+  end updateResults
 }

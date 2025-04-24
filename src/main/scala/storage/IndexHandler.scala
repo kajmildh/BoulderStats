@@ -10,7 +10,6 @@ object IndexHandler:
   implicit val sessionIndexEntryFormat: Format[SessionIndexEntry] =
     Json.format[SessionIndexEntry]
 
-
   def loadIndex(): List[SessionIndexEntry] =
     val source = scala.io.Source.fromFile(indexFile)
 
@@ -74,6 +73,7 @@ object IndexHandler:
       case e: Exception =>
         println(s"Error updating index: ${e.getMessage}")
         Some(false)
+  end updateIndex
 
 
   def deleteIndex(sessionId: String): Option[Boolean] =
@@ -97,3 +97,5 @@ object IndexHandler:
         println(s"Unexpected error when deleting index: ${e.getMessage}")
         None
   end deleteIndex
+
+end IndexHandler

@@ -10,7 +10,7 @@ import scalafx.Includes.*
 enum StatsTab:
   case Stats, Data
 
-class StatsTabContent extends BorderPane:
+class StatsTabContent extends BorderPane {
   style = "-fx-background-color: linear-gradient(to bottom, #3D1F7A, #22224F); -fx-padding: 20px;"
   effect = dropShadow
 
@@ -61,3 +61,4 @@ class StatsTabContent extends BorderPane:
         dataTabButton.style = baseStyle + selectedStyle
         statsTabButton.style = baseStyle
   }
+}

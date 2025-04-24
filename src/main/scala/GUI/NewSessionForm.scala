@@ -10,10 +10,8 @@ import scalafx.geometry.Pos
 import scalafx.Includes.*
 import scalafx.scene.Scene
 import scalafx.scene.paint.Color
-
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import java.time.format.{DateTimeFormatter, DateTimeParseException}
 import scala.collection.mutable.ListBuffer
 import scalafx.stage.Stage
 
@@ -78,7 +76,7 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
   }
 
   // Function to add a new route input group
-  def addRouteInput(route: Option[Route] = None): Unit = {
+  def addRouteInput(route: Option[Route] = None): Unit =
     val difficultyCombo = new ComboBox[String](FontGrade.gradeMapping.keys.toSeq.sorted) {
       minWidth = 90
       promptText = "Difficulty"
@@ -87,7 +85,6 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
     }
     val difficultyError = new Text("") { style = errorTextStyle }
     val attemptsField = new TextField {
-
       promptText = "Attempts"
       style = validStyle
       text = route.map(r => if r.attempts == 0 then "" else r.attempts.toString).getOrElse("")
@@ -107,7 +104,7 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
       spacing = 5
     }
 
-    val removeButton = new Button("❌") {
+    val removeButton = new Button("❌"):
       minWidth = 24
       prefHeight = 24
       style = "-fx-background-color: #FF5555; -fx-text-fill: white; -fx-font-size: 10px"
@@ -115,7 +112,7 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
         routesVBox.children.remove(routeFieldsHBox)
         routeInputs -= ((difficultyCombo, difficultyError, attemptsField, styleField, commentField))
       }
-    }
+
     val difficultyVBox = new VBox {
       spacing = 2
       children = Seq(difficultyCombo, difficultyError)
@@ -124,7 +121,7 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
     routeFieldsHBox.children = Seq(difficultyVBox, attemptsField, styleField, commentField, removeButton)
     routeInputs += ((difficultyCombo, difficultyError, attemptsField, styleField, commentField))
     routesVBox.children.add(routeFieldsHBox)
-  }
+  end addRouteInput
 
   // Add existing routes if editing
   editingSession.foreach { session =>
@@ -133,10 +130,10 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
     }
   }
 
-  val addRouteButton = new Button("Add Route") {
+  val addRouteButton = new Button("Add Route"):
     style = "-fx-background-color: #55B7D0; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;"
     onAction = () => addRouteInput()
-  }
+  
 
   val saveButton = new Button("Save Session") {
     style = "-fx-background-color: #BE3DFF; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 10; -fx-border-radius: 10; -fx-font-weight: bold;"
@@ -266,4 +263,5 @@ class NewSessionForm(onSave: Session => Unit, editingSession: Option[Session] = 
         formStage.close()
     }
     formStage.show()
+  end showForm
 }

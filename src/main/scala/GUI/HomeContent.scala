@@ -9,8 +9,7 @@ import scalafx.geometry.Pos
 import scalafx.scene.control.Button
 import scalafx.Includes.*
 
-
-class HomeContent extends VBox:
+class HomeContent extends VBox {
   alignment = Pos.Center
   spacing = 20
   style = "-fx-background-color: linear-gradient(to bottom, #3D1F7A, #22224F); -fx-padding: 20px;"
@@ -48,6 +47,7 @@ class HomeContent extends VBox:
 
   updateCharts()
 
+  //Add listener to automatically update route chart after adding, editing or removing session
   SessionManager.addListener(() => updateCharts())
 
   val statsSection = new VBox {
@@ -68,4 +68,4 @@ class HomeContent extends VBox:
     statsSection,
     newSessionButton
   )
-end HomeContent
+}

@@ -41,3 +41,6 @@ object NavigationBar:
       alignment = Pos.Center
       style = "-fx-background-color: #1A1A1A; -fx-padding: 10px;"
       children = Seq(calendarButton, homeButton, statsTabButton)
+  end apply
+
+end NavigationBar

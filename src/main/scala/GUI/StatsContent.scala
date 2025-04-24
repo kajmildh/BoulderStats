@@ -2,17 +2,14 @@ package GUI
 
 import app.dropShadow
 import controller.{AverageDifficultyCalculator, DataController, HighestGradeCalculator, SessionDurationCalculator, SessionManager, StatCalculator, TotalSessionsCalculator}
-import model.{FilterCriteria, Session}
+import model.FilterCriteria
 import scalafx.scene.layout.{HBox, Priority, VBox}
 import scalafx.scene.control.{Button, ComboBox, TextField}
 import scalafx.scene.text.Text
-import scalafx.geometry.{Insets, Pos}
+import scalafx.geometry.Pos
 import scalafx.Includes.*
-import scalafx.scene.layout.Priority.Always
-
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import java.time.format.{DateTimeFormatter, DateTimeParseException}
 
 class StatsContent extends HBox {
   style = "-fx-background-color: transparent; -fx-padding: 10px;"
@@ -114,9 +111,9 @@ class StatsContent extends HBox {
 
   val chartTitle = new Text(Option(statCombo.value.value).getOrElse("")) {
         style = "-fx-font-size: 20px; -fx-fill: white;"
-      }
+  }
 
-  // Right side: Placeholder for custom line chart
+  // Right side: Custom Line Chart
   val rightPane = new VBox {
     alignment = Pos.Center
     style = "-fx-background-color: linear-gradient(to bottom, #122230, #0E1A25); -fx-padding: 10px; -fx-background-radius: 10;"
@@ -145,7 +142,9 @@ class StatsContent extends HBox {
       date == formattedBack
     catch
       case _: DateTimeParseException => false
-      
+  end isValidDate
+  
+  //Add listener to automatically update stats when adding, editing or removing session
   SessionManager.addListener(() => calculateStat())
 
   private def calculateStat(): Unit =
@@ -201,5 +200,5 @@ class StatsContent extends HBox {
         chart.setData(Seq.empty, "", "")
         chartTitle.text = ""
     }
-
+  end calculateStat
 }

@@ -164,4 +164,5 @@ class CustomLineChart extends Pane {
 
     yLabelText.transforms.add(new Rotate(-90, targetCenterX + textWidth/2, targetCenterY - textHeight/2))
     children.addAll(xLabelText, yLabelText)
+  end setData
 }

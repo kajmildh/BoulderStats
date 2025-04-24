@@ -12,6 +12,7 @@ object TotalSessionsCalculator extends StatCalculator:
   override def chartData(sessions: Seq[Session]): Seq[(LocalDate, Double)] =
     val sortedSessions = sessions.sortBy(_.date)
     sortedSessions.zipWithIndex.map { case (s, i) => (LocalDate.parse(s.date), (i + 1).toDouble) }
+end TotalSessionsCalculator
 
 
 object SessionDurationCalculator extends StatCalculator:
@@ -24,6 +25,7 @@ object SessionDurationCalculator extends StatCalculator:
 
   override def chartData(sessions: Seq[Session]): Seq[(LocalDate, Double)] =
     sessions.sortBy(_.date).map(s => (LocalDate.parse(s.date), s.duration.toDouble))
+end SessionDurationCalculator
 
 
 object HighestGradeCalculator extends StatCalculator:
@@ -37,6 +39,7 @@ object HighestGradeCalculator extends StatCalculator:
       val maxGrade = s.routes.map(_.difficulty.levelNum).max
       (LocalDate.parse(s.date), maxGrade)
     }
+end HighestGradeCalculator
 
 
 object AverageDifficultyCalculator extends StatCalculator:
@@ -50,3 +53,4 @@ object AverageDifficultyCalculator extends StatCalculator:
       val avg = (((s.routes.map(_.difficulty.levelNum).sum / s.routes.size) * 2).round / 2.0)
       (LocalDate.parse(s.date), avg)
     }
+end AverageDifficultyCalculator
