@@ -1,6 +1,6 @@
 package GUI
 
-import controller.ClimbingStats
+import controller.DataController._
 import model.Route
 import scalafx.geometry.Pos
 import scalafx.scene.layout.{HBox, VBox}
@@ -13,7 +13,7 @@ class GradeBarChart extends VBox {
 
   def setData(routes: Seq[Route]): Unit =
     children.clear()
-    val counts = ClimbingStats.getGradeCounts(routes)
+    val counts = getGradeCounts(routes)
     if (counts.forall(_._2 == 0)) then
       children.add(new Text("No climbs recorded") {
         style = "-fx-font-size: 16px; -fx-fill: white;"

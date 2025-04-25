@@ -394,11 +394,56 @@ class DataContent extends VBox {
           }
 
         case "Routes" =>
-          val allRoutes = filteredSessions.flatMap { session =>
-            session.routes.map { route =>
-              (route)
-            }
-          }.sortBy(_.difficulty.levelNum)
+
+          val routeCriteria = FilterCriteria(
+            startDate = Option(startDateField.text.value.trim).filter(_.nonEmpty),
+            endDate = Option(endDateField.text.value.trim).filter(_.nonEmpty),
+            location = Option(locationField.text.value.trim).filter(_.nonEmpty),
+            minDifficulty = None,
+            maxDifficulty = None,
+            others = othersCombo.value.value match
+              case "Yes" => Some(true)
+              case "No"  => Some(false)
+              case "Any" => None
+            ,
+            minDuration = Option(minDurationField.text.value.trim)
+              .filter(_.nonEmpty)
+              .map(_.toInt),
+            maxDuration =
+              Option(maxDurationField.text.value.trim).filter(_.nonEmpty).map(_.toInt)
+          )
+
+          val routeFilteredSessions = DataController.getFilteredSessions(routeCriteria)
+
+          val allRoutes =
+            if minDifficultyCombo.value.value == "Any" && maxDifficultyCombo.value.value == "Any" then
+              routeFilteredSessions.flatMap { session =>
+              session.routes.map { route =>
+                (route)
+              }
+            }.sortBy(_.difficulty.levelNum)
+            else if minDifficultyCombo.value.value == "Any" && maxDifficultyCombo.value.value != "Any" then
+              routeFilteredSessions.flatMap { session =>
+              session.routes.map { route =>
+                (route)
+              }
+              }.filter(_.difficulty.levelNum <= FontGrade.gradeMapping(maxDifficultyCombo.value.value))
+              .sortBy(_.difficulty.levelNum)
+            else if minDifficultyCombo.value.value != "Any" && maxDifficultyCombo.value.value == "Any" then
+              routeFilteredSessions.flatMap { session =>
+              session.routes.map { route =>
+                (route)
+              }
+              }.filter(_.difficulty.levelNum >= FontGrade.gradeMapping(minDifficultyCombo.value.value))
+              .sortBy(_.difficulty.levelNum)
+            else
+              routeFilteredSessions.flatMap { session =>
+              session.routes.map { route =>
+                (route)
+              }
+              }.filter(a => (a.difficulty.levelNum >= FontGrade.gradeMapping(minDifficultyCombo.value.value)) && (a.difficulty.levelNum <= FontGrade.gradeMapping(maxDifficultyCombo.value.value)))
+              .sortBy(_.difficulty.levelNum)
+
           if allRoutes.isEmpty then
             new VBox()
           else

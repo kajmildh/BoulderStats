@@ -1,8 +1,8 @@
 package GUI
 
 import app.dropShadow
-import controller.{ClimbingStats, SessionManager}
-import model.{Route, Session}
+import controller.{DataController, SessionManager}
+import model.Session
 import scalafx.scene.layout.VBox
 import scalafx.scene.text.Text
 import scalafx.geometry.Pos
@@ -42,7 +42,7 @@ class HomeContent extends VBox {
   private def updateCharts(): Unit =
     val allRoutes = SessionManager.getAllRoutes
     gradeBarChart.setData(allRoutes)
-    val maxGrade = ClimbingStats.getMaxGrade(allRoutes)
+    val maxGrade = DataController.getMaxGrade(allRoutes)
     maxGradeText.text = s"Max grade: ${maxGrade.map(_.levelStr).getOrElse("N/A")}"
 
   updateCharts()

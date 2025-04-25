@@ -53,11 +53,8 @@ object DataController:
 
       dateMatch && locationMatch && othersMatch && difficultyMatch && durationMatch
     }.sortBy(_.date)
-
-end DataController
-
+  end getFilteredSessions
   
-object ClimbingStats:
   def getGradeCounts(routes: Seq[Route]): Seq[(String, Int)] =
     if (routes.isEmpty) return Seq.empty
 
@@ -71,9 +68,10 @@ object ClimbingStats:
     val relevantGrades = allGrades.slice(maxGradeIndex, minGradeIndex + 1)
 
     relevantGrades.map(grade => (grade, counts.getOrElse(grade, 0)))
+  end getGradeCounts
 
   def getMaxGrade(routes: Seq[Route]): Option[FontGrade] =
     if (routes.isEmpty) None
     else Some(routes.maxBy(_.difficulty.levelNum).difficulty)
   
-end ClimbingStats
+end DataController
